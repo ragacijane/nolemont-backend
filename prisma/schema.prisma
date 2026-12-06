@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model File {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name     String
+  mimeType String  @map("mime_type")
+  size     Int
+  private  Boolean @default(false)
+
+  @@map("files")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name         String
+  email        String @unique()
+  password     String
+  Role         Role   @relation(fields: [roleId], references: [id])
+  roleId       String @map("role_id")
+  refreshToken String @map("refresh_token")
+
+  @@map("users")
+}
+
+model Role {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name        String       @unique
+  Users       User[]
+  Permissions Permission[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  permission PermissionEnum @unique
+  Roles      Role[]
+
+  @@map("permissions")
+}
+
+enum PermissionEnum {
+  PERM_ALL // will have permission to all endpoints
+
+  PERM_FILE_ALL
+  PERM_FILE_CREATE
+  PERM_FILE_READ
+  PERM_FILE_UPDATE
+  PERM_FILE_DELETE
+
+  PERM_USER_ALL
+  PERM_USER_CREATE
+  PERM_USER_READ
+  PERM_USER_UPDATE
+  PERM_USER_DELETE
+
+  PERM_ROLE_ALL
+  PERM_ROLE_CREATE
+  PERM_ROLE_READ
+  PERM_ROLE_UPDATE
+  PERM_ROLE_DELETE
+
+  PERM_PERMISSION_ALL
+  PERM_PERMISSION_CREATE
+  PERM_PERMISSION_READ
+  PERM_PERMISSION_UPDATE
+  PERM_PERMISSION_DELETE
+
+  @@map("PermissionEnum")
+}

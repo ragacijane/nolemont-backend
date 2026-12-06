@@ -1,0 +1,12 @@
+node_modules
+dist
+.prisma
+.env
+.env.*
+.git
+.gitignore
+.nyc_output
+.vscode
+test
+coverage
+*.log

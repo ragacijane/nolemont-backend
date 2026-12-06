@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Fail fast without rewriting staged files.
+# Run `npm run build:verify:fix` manually, review the changes, then stage and commit again.
+npm run build:verify:check
