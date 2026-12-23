@@ -1,6 +1,7 @@
 import { PermissionEnum, PrismaClient } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { seedPermissions } from './seed_permissions';
+import { seedLocations } from './seed_locations';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { buildDatabaseUrl } from '../../src/prisma/database-url';
 
@@ -23,6 +24,7 @@ async function main() {
   await createWorkerRole();
   await createInvoiceRole();
   await seedSuperAdmin();
+  await seedLocations();
 }
 
 async function seedSuperAdmin() {

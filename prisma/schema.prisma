@@ -19,6 +19,8 @@ model File {
   size     Int
   private  Boolean @default(false)
 
+  Articles Article[]
+
   @@map("files")
 }
 
@@ -28,11 +30,16 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   name         String
-  email        String @unique()
+  firstName    String?      @map("first_name")
+  lastName     String?      @map("last_name")
+  email        String       @unique()
   password     String
-  Role         Role   @relation(fields: [roleId], references: [id])
-  roleId       String @map("role_id")
-  refreshToken String @map("refresh_token")
+  status       RecordStatus @default(ACTIVE)
+  Role         Role         @relation(fields: [roleId], references: [id])
+  roleId       String       @map("role_id")
+  refreshToken String       @map("refresh_token")
+
+  Transfers Transfer[]
 
   @@map("users")
 }
@@ -87,5 +94,303 @@ enum PermissionEnum {
   PERM_PERMISSION_UPDATE
   PERM_PERMISSION_DELETE
 
+  PERM_ARTICLE_ALL
+  PERM_ARTICLE_CREATE
+  PERM_ARTICLE_READ
+  PERM_ARTICLE_UPDATE
+  PERM_ARTICLE_DELETE
+
+  PERM_LOCATION_ALL
+  PERM_LOCATION_CREATE
+  PERM_LOCATION_READ
+  PERM_LOCATION_UPDATE
+  PERM_LOCATION_DELETE
+
+  PERM_TRANSFER_ALL
+  PERM_TRANSFER_CREATE
+  PERM_TRANSFER_READ
+
+  // brands, categories, tool groups/types, impact types, power sources, prefills
+  PERM_CATALOG_ALL
+  PERM_CATALOG_CREATE
+  PERM_CATALOG_READ
+  PERM_CATALOG_UPDATE
+  PERM_CATALOG_DELETE
+
   @@map("PermissionEnum")
+}
+
+// ---------------------------------------------------------------------------
+// Warehouse (magacin)
+// ---------------------------------------------------------------------------
+
+enum RecordStatus {
+  ACTIVE
+  INACTIVE
+
+  @@map("RecordStatus")
+}
+
+enum ArticleStatus {
+  AVAILABLE
+  IN_USE
+  MAINTENANCE
+  RESERVED
+
+  @@map("ArticleStatus")
+}
+
+/// Manufacturer (Makita, Hilti...).
+model Brand {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String @unique
+  name        String
+  description String @default("")
+
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@map("brands")
+}
+
+/// Business category of the whole inventory (power tools, measuring equipment...).
+model Category {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String @unique
+  name        String
+  description String @default("")
+
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@map("categories")
+}
+
+/// Technical classification: main purpose of a tool (drilling and screwdriving...).
+model ToolGroup {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String @unique
+  name        String
+  description String @default("")
+
+  Types    ToolType[]
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@map("tool_groups")
+}
+
+/// Technical classification: concrete tool type inside a group (drill driver...).
+model ToolType {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String    @unique
+  name        String
+  description String    @default("")
+  Group       ToolGroup @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  groupId     String    @map("group_id")
+
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@index([groupId])
+  @@map("tool_types")
+}
+
+model ImpactType {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String @unique
+  name        String
+  description String @default("")
+
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@map("impact_types")
+}
+
+model PowerSource {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code        String @unique
+  name        String
+  description String @default("")
+
+  Articles Article[]
+  Prefills ArticlePrefill[]
+
+  @@map("power_sources")
+}
+
+model Location {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  code           String    @unique
+  name           String
+  primaryContact String    @default("") @map("primary_contact")
+  openedAt       DateTime? @map("opened_at") @db.Date
+  address        String    @default("")
+
+  Stock          ArticleStock[]
+  SerialNumbers  ArticleSerialNumber[]
+  TransfersFrom  Transfer[]            @relation("TransferFromLocation")
+  TransfersTo    Transfer[]            @relation("TransferToLocation")
+  PrefillDefault ArticlePrefill[]
+
+  @@map("locations")
+}
+
+/// Inventory article (a tool model). Total quantity = sum of ArticleStock rows.
+model Article {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name          String
+  modelNumber   String?       @map("model_number")
+  catalogNumber String?       @map("catalog_number")
+  description   String?
+  purchaseDate  DateTime?     @map("purchase_date") @db.Date
+  vendor        String        @default("")
+  invoiceNumber String        @default("") @map("invoice_number")
+  status        ArticleStatus @default(AVAILABLE)
+
+  Brand         Brand?       @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  brandId       String?      @map("brand_id")
+  Category      Category     @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId    String       @map("category_id")
+  ToolGroup     ToolGroup?   @relation(fields: [toolGroupId], references: [id], onDelete: Restrict)
+  toolGroupId   String?      @map("tool_group_id")
+  ToolType      ToolType?    @relation(fields: [toolTypeId], references: [id], onDelete: Restrict)
+  toolTypeId    String?      @map("tool_type_id")
+  ImpactType    ImpactType?  @relation(fields: [impactTypeId], references: [id], onDelete: Restrict)
+  impactTypeId  String?      @map("impact_type_id")
+  PowerSource   PowerSource? @relation(fields: [powerSourceId], references: [id], onDelete: Restrict)
+  powerSourceId String?      @map("power_source_id")
+  ImageFile     File?        @relation(fields: [imageFileId], references: [id], onDelete: SetNull)
+  imageFileId   String?      @map("image_file_id")
+
+  Stock         ArticleStock[]
+  SerialNumbers ArticleSerialNumber[]
+  Transfers     Transfer[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([toolGroupId])
+  @@index([toolTypeId])
+  @@index([status])
+  @@map("articles")
+}
+
+/// Quantity of one article at one location (replaces FE `allocations[]`).
+model ArticleStock {
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  Article    Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId  String   @map("article_id")
+  Location   Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  locationId String   @map("location_id")
+  /// CHECK (quantity >= 0) is added in the migration SQL.
+  quantity   Int      @default(0)
+
+  @@id([articleId, locationId])
+  @@index([locationId])
+  @@map("article_stock")
+}
+
+/// One serial number of an article. An article has many of them.
+model ArticleSerialNumber {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  serialNumber String    @map("serial_number")
+  note         String    @default("")
+  Article      Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId    String    @map("article_id")
+  /// Where this physical piece currently is (optional).
+  Location     Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+  locationId   String?   @map("location_id")
+
+  @@unique([articleId, serialNumber])
+  @@index([serialNumber])
+  @@index([locationId])
+  @@map("article_serial_numbers")
+}
+
+/// Movement of quantity between two locations. Written in the same DB
+/// transaction as the two ArticleStock updates.
+model Transfer {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+
+  /// CHECK (quantity > 0) and CHECK (from <> to) are added in the migration SQL.
+  quantity       Int
+  transferDate   DateTime @map("transfer_date") @db.Date
+  note           String   @default("")
+  Article        Article  @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  articleId      String   @map("article_id")
+  FromLocation   Location @relation("TransferFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  fromLocationId String   @map("from_location_id")
+  ToLocation     Location @relation("TransferToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
+  toLocationId   String   @map("to_location_id")
+  CreatedBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdById    String   @map("created_by_id")
+
+  @@index([articleId])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+  @@index([transferDate])
+  @@map("transfers")
+}
+
+/// Template used to prefill the article form (Makita/Hilti catalog).
+model ArticlePrefill {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  name             String
+  modelNumber      String       @default("") @map("model_number")
+  catalogNumber    String       @default("") @map("catalog_number")
+  serialNumberHint String       @default("") @map("serial_number_hint")
+  imagePath        String       @default("") @map("image_path")
+  status           RecordStatus @default(ACTIVE)
+
+  Brand             Brand?       @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  brandId           String?      @map("brand_id")
+  Category          Category?    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  categoryId        String?      @map("category_id")
+  DefaultLocation   Location?    @relation(fields: [defaultLocationId], references: [id], onDelete: SetNull)
+  defaultLocationId String?      @map("default_location_id")
+  ToolGroup         ToolGroup?   @relation(fields: [toolGroupId], references: [id], onDelete: Restrict)
+  toolGroupId       String?      @map("tool_group_id")
+  ToolType          ToolType?    @relation(fields: [toolTypeId], references: [id], onDelete: Restrict)
+  toolTypeId        String?      @map("tool_type_id")
+  ImpactType        ImpactType?  @relation(fields: [impactTypeId], references: [id], onDelete: Restrict)
+  impactTypeId      String?      @map("impact_type_id")
+  PowerSource       PowerSource? @relation(fields: [powerSourceId], references: [id], onDelete: Restrict)
+  powerSourceId     String?      @map("power_source_id")
+
+  @@index([brandId, modelNumber])
+  @@map("article_prefills")
 }

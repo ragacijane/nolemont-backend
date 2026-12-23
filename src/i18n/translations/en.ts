@@ -20,6 +20,7 @@ export const enTranslations = {
       unexpected: 'Unexpected server error.',
     },
     auth: {
+      invalid_credentials: 'Invalid email or password.',
       incorrect_password: 'The password is incorrect.',
       refresh_token_missing: 'There is no existing refresh token.',
       refresh_token_mismatch: 'Refresh token mismatch.',
@@ -35,6 +36,12 @@ export const enTranslations = {
     roles: {
       already_exists_by_name: 'Role with name: {{name}} already exists.',
       not_found_by_id: "Role with id: {{id}} doesn't exist.",
+    },
+    locations: {
+      not_found_by_id: "Location with id: {{id}} doesn't exist.",
+      already_exists_by_code: 'Location with code: {{code}} already exists.',
+      in_use:
+        'Location with id: {{id}} is still referenced by stock, serial numbers, transfers or prefills and cannot be deleted.',
     },
     files: {
       not_found_by_id: "File with id: {{id}} doesn't exist.",
@@ -65,6 +72,7 @@ export const enTranslations = {
       is_int: '{{property}} must be an integer number.',
       is_number: '{{property}} must be a number.',
       min: '{{property}} must not be less than {{constraints.0}}.',
+      is_date_string: '{{property}} must be a valid ISO 8601 date string.',
     },
   },
 } as const;

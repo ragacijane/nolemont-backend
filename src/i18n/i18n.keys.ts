@@ -20,6 +20,7 @@ export const I18N_KEYS = {
       unexpected: 'errors.server.unexpected',
     },
     auth: {
+      invalid_credentials: 'errors.auth.invalid_credentials',
       incorrect_password: 'errors.auth.incorrect_password',
       refresh_token_missing: 'errors.auth.refresh_token_missing',
       refresh_token_mismatch: 'errors.auth.refresh_token_mismatch',
@@ -36,6 +37,11 @@ export const I18N_KEYS = {
     roles: {
       already_exists_by_name: 'errors.roles.already_exists_by_name',
       not_found_by_id: 'errors.roles.not_found_by_id',
+    },
+    locations: {
+      not_found_by_id: 'errors.locations.not_found_by_id',
+      already_exists_by_code: 'errors.locations.already_exists_by_code',
+      in_use: 'errors.locations.in_use',
     },
     files: {
       not_found_by_id: 'errors.files.not_found_by_id',
@@ -65,6 +71,7 @@ export const I18N_KEYS = {
       is_int: 'validation.common.is_int',
       is_number: 'validation.common.is_number',
       min: 'validation.common.min',
+      is_date_string: 'validation.common.is_date_string',
     },
   },
 } as const;

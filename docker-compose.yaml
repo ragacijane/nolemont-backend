@@ -1,14 +1,18 @@
-version: '3.8'
+name: nolemont-backend
 
 services:
-  app:
-    container_name: nestjs-app
+  api:
+    container_name: nolemont-api
     build:
       context: .
       dockerfile: Dockerfile.dev
     env_file:
       - .env
-    command: npm run start:dev
+    command: >
+      sh -c "npx prisma generate &&
+             npx prisma migrate deploy &&
+             npx prisma db seed &&
+             npm run start:dev"
     working_dir: /app
     volumes:
       - ./:/app
@@ -25,10 +29,14 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_SCHEMA: ${POSTGRES_SCHEMA:-public}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    networks:
+      - default
+      - nolemont
 
   db:
-    container_name: dev-db
+    container_name: nolemont-db
     image: postgres:17
     restart: unless-stopped
     env_file:
@@ -42,6 +50,19 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     command: -p ${POSTGRES_CONTAINER_PORT}
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}" -p ${POSTGRES_CONTAINER_PORT}',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:
+
+networks:
+  nolemont:
+    name: nolemont-net

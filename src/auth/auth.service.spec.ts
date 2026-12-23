@@ -1,4 +1,8 @@
-import { HttpException, HttpStatus } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
@@ -61,17 +65,19 @@ describe('AuthService', () => {
 
   describe('signIn', () => {
     it('should throw an error if the user is not found', async () => {
-      mockUsersService.findOneByEmail.mockResolvedValue(undefined);
+      mockUsersService.findOneByEmail.mockRejectedValue(
+        new HttpException(
+          `User with email: test@example.com doesn't exist.`,
+          HttpStatus.NOT_FOUND
+        )
+      );
       await expect(
         testAuthService.signIn({
           email: 'test@example.com',
           password: 'pass123',
         })
       ).rejects.toThrow(
-        new HttpException(
-          `User with email: test@example.com doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new UnauthorizedException('Invalid email or password.')
       );
     });
 
@@ -82,16 +88,13 @@ describe('AuthService', () => {
       };
       mockUsersService.findOneByEmail.mockResolvedValue(user);
       jest.spyOn(argon2, 'verify').mockResolvedValue(false);
-      expect(
+      await expect(
         testAuthService.signIn({
           email: 'test@example.com',
           password: 'wrongPass',
         })
       ).rejects.toThrow(
-        new HttpException(
-          `The password is incorrect.`,
-          HttpStatus.PRECONDITION_FAILED
-        )
+        new UnauthorizedException('Invalid email or password.')
       );
     });
 

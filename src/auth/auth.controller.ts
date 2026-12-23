@@ -13,6 +13,7 @@ import type { Response } from 'express';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { I18nService } from 'src/i18n/i18n.service';
 import { AuthDto } from './dto/login-auth.dto';
+import { AuthSessionResponseDto } from './dto/auth-response.dto';
 import { RefreshTokenGuard } from './guards/refreshToken.guard';
 import { Public } from './decorators/isPublic.decorator';
 import { AuthService } from './auth.service';
@@ -41,6 +42,7 @@ export class AuthController {
   )
   @Header('Cache-Control', 'private, no-store')
   @ApiAutoResponse({
+    type: AuthSessionResponseDto,
     errorStatuses: [400, 401, 500],
   })
   @Post('signin')
@@ -55,6 +57,7 @@ export class AuthController {
     return { user: toSafeAuthUser(authResult.user) };
   }
 
+  @Public()
   @UseGuards(RefreshTokenGuard)
   @ApiBearerAuth()
   @ApiOperationSummary(
@@ -63,6 +66,7 @@ export class AuthController {
   )
   @Header('Cache-Control', 'private, no-store')
   @ApiAutoResponse({
+    type: AuthSessionResponseDto,
     errorStatuses: [401, 500],
   })
   @Get('refresh')
@@ -96,6 +100,7 @@ export class AuthController {
   )
   @Header('Cache-Control', 'private, no-store')
   @ApiAutoResponse({
+    type: AuthSessionResponseDto,
     errorStatuses: [401, 500],
   })
   @Get('me')

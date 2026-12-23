@@ -7,7 +7,7 @@ RUN npm ci
 
 COPY . .
 
-RUN npm run prisma:generate
+RUN POSTGRES_USER=build POSTGRES_PASSWORD=build POSTGRES_DB=build npm run prisma:generate
 RUN npm run build
 
 FROM node:22-alpine AS runner

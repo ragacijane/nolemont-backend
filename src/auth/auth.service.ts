@@ -1,4 +1,9 @@
-import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  HttpException,
+  HttpStatus,
+  Injectable,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
@@ -18,22 +23,14 @@ export class AuthService {
   ) {}
 
   async signIn(data: AuthDto): Promise<any> {
-    const user = await this.usersService.findOneByEmail(data.email);
-    if (!user) {
-      throw new HttpException(
-        this.i18nService.t(I18N_KEYS.errors.users.not_found_by_email, {
-          email: data.email,
-        }),
-        HttpStatus.NOT_FOUND
-      );
-    }
+    const user = await this.findUserForSignIn(data.email);
+    const passwordValid = user
+      ? await argon2.verify(user.password, data.password)
+      : false;
 
-    const passwordValid = await argon2.verify(user.password, data.password);
-
-    if (!passwordValid) {
-      throw new HttpException(
-        this.i18nService.t(I18N_KEYS.errors.auth.incorrect_password),
-        HttpStatus.PRECONDITION_FAILED
+    if (!user || !passwordValid) {
+      throw new UnauthorizedException(
+        this.i18nService.t(I18N_KEYS.errors.auth.invalid_credentials)
       );
     }
 
@@ -41,6 +38,21 @@ export class AuthService {
     await this.updateRefreshToken(user.id, tokens.refreshToken);
 
     return { tokens, user };
+  }
+
+  private async findUserForSignIn(email: string) {
+    try {
+      return await this.usersService.findOneByEmail(email);
+    } catch (error) {
+      if (
+        error instanceof HttpException &&
+        error.getStatus() === HttpStatus.NOT_FOUND
+      ) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 
   async logout(userId: string) {

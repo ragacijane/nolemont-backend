@@ -5,6 +5,7 @@ import { LoggerModule } from './logger/logger.module';
 import { ExceptionHandler } from './exception/exception-handler/exception-handler.module';
 import { UsersModule } from './users/users.module';
 import { RolesModule } from './roles/roles.module';
+import { LocationsModule } from './locations/locations.module';
 import { AuthModule } from './auth/auth.module';
 import { AwsS3Module } from './aws-s3/aws-s3.module';
 import { FilesModule } from './files/files.module';
@@ -26,6 +27,7 @@ import { ConsoleLogger } from './logger/console-logger/console-logger';
     AuthModule,
     AwsS3Module,
     FilesModule,
+    LocationsModule,
   ],
   controllers: [AppController],
   providers: [AppService, ConsoleLogger],
