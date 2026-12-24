@@ -4,6 +4,7 @@ services:
   # Not published on the host: the frontend forwards /api/v1 to nolemont-api:3003.
   app:
     image: ${DOCKER_IMAGE:?DOCKER_IMAGE is required}
+    container_name: nolemont-backend-app
     restart: unless-stopped
     depends_on:
       db:

@@ -85,8 +85,5 @@ jobs:
           compose pull app
           compose up -d --wait db
           compose run --rm -T app npx prisma migrate deploy
-          compose run --rm -T app npm run prisma:seed
-          # Temporary test data. Remove this line together with tmp_seed.ts.
-          compose run --rm -T app npm run prisma:seed:tmp
           compose up -d --wait app
           EOF

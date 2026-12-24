@@ -161,14 +161,14 @@ npm run prisma:seed:tmp
 ```
 
 `prisma:seed:tmp` adds temporary test data (tools from the 2025 inventory list with
-made-up transfers and delivery notes, codes `TMP-*`). It adds them only once. The deploy
-workflow runs it as a separate step; before real use remove that step together with
-`prisma/seed/tmp_seed.ts` and `prisma/seed/data/tmp-inventory.json`.
+made-up transfers and delivery notes, codes `TMP-*`). It adds them only once. Before
+real use remove the npm script, `prisma/seed/tmp_seed.ts` and
+`prisma/seed/data/tmp-inventory.json`.
 
 ## Deployment
 
 A push to `development` starts [.github/workflows/main.yaml](./.github/workflows/main.yaml), which
-builds the image, runs the migrations and seeds, and starts the app on the droplet.
+builds the image, runs the migrations, and starts the app on the droplet. It does not run the seeds.
 
 Before the first deploy:
 
@@ -177,6 +177,16 @@ Before the first deploy:
 2. Copy [.env.production.example](./.env.production.example) to `~/apps/nolemont-backend/.env` on the
    droplet and fill in the values.
 3. Deploy the backend before the frontend.
+4. After the first backend deploy, run the seed on the droplet. Without it there are no permissions,
+   no central warehouse and no super admin account:
+
+```bash
+docker exec nolemont-backend-app npm run prisma:seed
+# optional test data
+docker exec nolemont-backend-app npm run prisma:seed:tmp
+```
+
+Running `prisma:seed` again sets the super admin password back to `SUPERADMIN_PASSWORD` from `.env`.
 
 The API and the database are not published on the host. The frontend reaches the API through the
 Docker network `nolemont-net`.

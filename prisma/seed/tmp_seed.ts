@@ -6,8 +6,8 @@ import inventory from './data/tmp-inventory.json';
 
 /**
  * TEMPORARY test data for trying out the application. It is not part of the
- * regular seed; the deploy workflow runs it as a separate step. Before real use
- * remove this file, data/tmp-inventory.json, the npm script and that step:
+ * regular seed and is started by hand. Before real use remove this file,
+ * data/tmp-inventory.json and the npm script:
  *
  *   npm run prisma:seed:tmp
  *
