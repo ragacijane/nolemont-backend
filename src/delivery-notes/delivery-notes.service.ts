@@ -1,7 +1,8 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, Transfer } from '@prisma/client';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { I18nService } from 'src/i18n/i18n.service';
+import { LocationsRepository } from 'src/locations/locations.repository';
 import { PrismaService } from 'src/prisma/prisma.service';
 import {
   formatDeliveryNoteNumber,
@@ -9,10 +10,12 @@ import {
   toTransferResponse,
   transferInclude,
 } from 'src/transfers/transfers.mapper';
+import { PrismaServiceTransaction } from 'src/types/prisma-transaction';
 import {
   CreateDeliveryNoteDto,
   DeliveryNoteQueryDto,
   DeliveryNoteResponseDto,
+  UpdateDeliveryNoteDto,
 } from './dto/delivery-note.dto';
 
 const deliveryNoteInclude = {
@@ -29,13 +32,14 @@ type DeliveryNoteWithDetails = Prisma.DeliveryNoteGetPayload<{
   include: typeof deliveryNoteInclude;
 }>;
 
-/** Arbitrary key: only one delivery note is numbered at a time. */
+/** Arbitrary key: only one delivery note is created or changed at a time. */
 const NUMBERING_LOCK_KEY = 142_2026;
 
 @Injectable()
 export class DeliveryNotesService {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly locationsRepository: LocationsRepository,
     private readonly i18nService: I18nService
   ) {}
 
@@ -80,37 +84,9 @@ export class DeliveryNotesService {
       // two notes from taking the same transfers.
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(${NUMBERING_LOCK_KEY}::bigint)`;
 
-      const transfers = await tx.transfer.findMany({
-        where: { id: { in: transferIds } },
-      });
-
-      if (transfers.length !== transferIds.length) {
-        throw this.error(
-          I18N_KEYS.errors.delivery_notes.transfers_not_found,
-          HttpStatus.NOT_FOUND
-        );
-      }
-      if (transfers.some(transfer => transfer.deliveryNoteId)) {
-        throw this.error(
-          I18N_KEYS.errors.delivery_notes.already_on_note,
-          HttpStatus.CONFLICT
-        );
-      }
-
+      const transfers = await this.getFreeTransfers(transferIds, tx);
       const [{ fromLocationId, toLocationId }] = transfers;
-
-      if (
-        transfers.some(
-          transfer =>
-            transfer.fromLocationId !== fromLocationId ||
-            transfer.toLocationId !== toLocationId
-        )
-      ) {
-        throw this.error(
-          I18N_KEYS.errors.delivery_notes.mixed_routes,
-          HttpStatus.BAD_REQUEST
-        );
-      }
+      this.assertRoute(transfers, { fromLocationId, toLocationId });
 
       const last = await tx.deliveryNote.aggregate({
         where: { year },
@@ -138,8 +114,136 @@ export class DeliveryNotesService {
     return toDeliveryNoteResponse(note);
   }
 
-  private error(key: string, status: HttpStatus): HttpException {
-    return new HttpException(this.i18nService.t(key), status);
+  async update(
+    id: string,
+    dto: UpdateDeliveryNoteDto
+  ): Promise<DeliveryNoteResponseDto> {
+    const removeIds = Array.from(new Set(dto.removeTransferIds ?? []));
+    const addIds = Array.from(new Set(dto.addTransferIds ?? []));
+    const issuedAt = dto.issuedAt ? new Date(dto.issuedAt) : undefined;
+
+    const note = await this.prisma.$transaction(async tx => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(${NUMBERING_LOCK_KEY}::bigint)`;
+
+      const existing = await tx.deliveryNote.findUnique({ where: { id } });
+
+      if (!existing) {
+        throw this.error(
+          I18N_KEYS.errors.delivery_notes.not_found,
+          HttpStatus.NOT_FOUND
+        );
+      }
+      // The number contains the year.
+      if (issuedAt && getBelgradeYear(issuedAt) !== existing.year) {
+        throw this.error(
+          I18N_KEYS.errors.delivery_notes.year_changed,
+          HttpStatus.BAD_REQUEST,
+          { year: String(existing.year) }
+        );
+      }
+
+      if (removeIds.length > 0) {
+        // A closed site must not get transfers without a delivery note.
+        if (
+          await this.locationsRepository.isAnyClosedWithLock(
+            [existing.fromLocationId, existing.toLocationId],
+            tx as PrismaServiceTransaction
+          )
+        ) {
+          throw this.error(
+            I18N_KEYS.errors.locations.closed,
+            HttpStatus.CONFLICT
+          );
+        }
+        await tx.transfer.updateMany({
+          where: { id: { in: removeIds }, deliveryNoteId: id },
+          data: { deliveryNoteId: null },
+        });
+      }
+      if (addIds.length > 0) {
+        this.assertRoute(await this.getFreeTransfers(addIds, tx), existing);
+        await tx.transfer.updateMany({
+          where: { id: { in: addIds } },
+          data: { deliveryNoteId: id },
+        });
+      }
+      if ((await tx.transfer.count({ where: { deliveryNoteId: id } })) === 0) {
+        throw this.error(
+          I18N_KEYS.errors.delivery_notes.items_required,
+          HttpStatus.BAD_REQUEST
+        );
+      }
+
+      return tx.deliveryNote.update({
+        where: { id },
+        // Missing values stay as they are.
+        data: {
+          issuedAt,
+          issuePlace: dto.issuePlace ?? undefined,
+          issuedBy: dto.issuedBy ?? undefined,
+          receivedBy: dto.receivedBy ?? undefined,
+          note: dto.note ?? undefined,
+        },
+        include: deliveryNoteInclude,
+      });
+    });
+
+    return toDeliveryNoteResponse(note);
+  }
+
+  /** Locks the transfers, so that they cannot be discarded meanwhile. */
+  private async getFreeTransfers(
+    ids: string[],
+    tx: Prisma.TransactionClient
+  ): Promise<Transfer[]> {
+    await tx.$queryRaw`
+      SELECT id FROM transfers WHERE id IN (${Prisma.join(ids)})
+      ORDER BY id FOR UPDATE`;
+
+    const transfers = await tx.transfer.findMany({
+      where: { id: { in: ids } },
+    });
+
+    if (transfers.length !== ids.length) {
+      throw this.error(
+        I18N_KEYS.errors.delivery_notes.transfers_not_found,
+        HttpStatus.NOT_FOUND
+      );
+    }
+    if (transfers.some(transfer => transfer.deliveryNoteId)) {
+      throw this.error(
+        I18N_KEYS.errors.delivery_notes.already_on_note,
+        HttpStatus.CONFLICT
+      );
+    }
+
+    return transfers;
+  }
+
+  private assertRoute(
+    transfers: Transfer[],
+    route: Pick<Transfer, 'fromLocationId' | 'toLocationId'>
+  ): void {
+    if (
+      transfers.some(
+        transfer =>
+          transfer.fromLocationId !== route.fromLocationId ||
+          transfer.toLocationId !== route.toLocationId
+      )
+    ) {
+      throw this.error(
+        I18N_KEYS.errors.delivery_notes.mixed_routes,
+        HttpStatus.BAD_REQUEST
+      );
+    }
+  }
+
+  private error(
+    key: string,
+    status: HttpStatus,
+    params?: Record<string, string>
+  ): HttpException {
+    return new HttpException(this.i18nService.t(key, params), status);
   }
 }
 

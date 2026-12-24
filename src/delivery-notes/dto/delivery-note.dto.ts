@@ -1,5 +1,17 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { ArrayNotEmpty, IsArray, IsDateString, IsUUID } from 'class-validator';
+import { applyDecorators } from '@nestjs/common';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  OmitType,
+  PartialType,
+} from '@nestjs/swagger';
+import {
+  ArrayNotEmpty,
+  IsArray,
+  IsDateString,
+  IsOptional,
+  IsUUID,
+} from 'class-validator';
 import { OptionalText } from 'src/dto/text.decorators';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { i18nValidationMessage } from 'src/i18n/i18n.validation';
@@ -49,6 +61,36 @@ export class CreateDeliveryNoteDto {
   @ApiPropertyOptional()
   @OptionalText()
   note?: string;
+}
+
+const TransferIds = () =>
+  applyDecorators(
+    IsOptional(),
+    IsArray({
+      message: i18nValidationMessage(I18N_KEYS.validation.common.is_array),
+    }),
+    IsUUID(undefined, {
+      each: true,
+      message: i18nValidationMessage(I18N_KEYS.validation.common.is_uuid),
+    })
+  );
+
+export class UpdateDeliveryNoteDto extends PartialType(
+  OmitType(CreateDeliveryNoteDto, ['transferIds'])
+) {
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'Transfers without a delivery note, with the same route.',
+  })
+  @TransferIds()
+  addTransferIds?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    description: 'They stay as transfers without a delivery note.',
+  })
+  @TransferIds()
+  removeTransferIds?: string[];
 }
 
 export class DeliveryNoteQueryDto {

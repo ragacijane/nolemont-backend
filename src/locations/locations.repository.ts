@@ -60,6 +60,17 @@ export class LocationsRepository extends BaseRepository {
     return rows[0]?.closed ?? false;
   }
 
+  async isAnyClosedWithLock(
+    ids: string[],
+    tx: PrismaServiceTransaction
+  ): Promise<boolean> {
+    for (const id of ids) {
+      if (await this.isClosedWithLock(id, tx)) return true;
+    }
+
+    return false;
+  }
+
   /** What still has to be resolved before the location can be closed. */
   async countClosingBlockers(
     id: string,

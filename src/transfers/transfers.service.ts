@@ -1,5 +1,5 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { Prisma, Transfer } from '@prisma/client';
 import {
   ArticlesRepository,
   ArticleWithStock,
@@ -13,6 +13,7 @@ import {
   PRISMA_RECORD_NOT_FOUND,
 } from 'src/prisma/prisma-errors';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { PrismaServiceTransaction } from 'src/types/prisma-transaction';
 import {
   CreateTransferDto,
   TransferQueryDto,
@@ -117,6 +118,130 @@ export class TransfersService {
       }
       throw error;
     }
+  }
+
+  /** Undoes a transfer: the pieces return to the source and it is deleted. */
+  async discard(id: string): Promise<void> {
+    await this.articlesRepository.executeTransaction(async tx => {
+      const existing = await tx.transfer.findUnique({
+        where: { id },
+        select: { articleId: true },
+      });
+
+      if (!existing) {
+        throw this.error(
+          I18N_KEYS.errors.transfers.not_found,
+          HttpStatus.NOT_FOUND
+        );
+      }
+
+      // Transfers of one article run one after another, so everything read
+      // after the lock stays true until the end.
+      const article = await this.articlesRepository.lock(
+        existing.articleId,
+        tx
+      );
+
+      const transfer = await tx.transfer.findUnique({
+        where: { id },
+        include: { SerialNumbers: true },
+      });
+
+      if (!transfer) {
+        throw this.error(
+          I18N_KEYS.errors.transfers.not_found,
+          HttpStatus.NOT_FOUND
+        );
+      }
+
+      const { fromLocationId, toLocationId, quantity } = transfer;
+      const serialNumberIds = transfer.SerialNumbers.map(
+        item => item.serialNumberId
+      );
+      // The condition also covers a delivery note created at the same moment.
+      // An error below brings the transfer back.
+      const { count } = await tx.transfer.deleteMany({
+        where: { id, deliveryNoteId: null },
+      });
+
+      if (count === 0) {
+        throw this.error(
+          I18N_KEYS.errors.transfers.on_delivery_note,
+          HttpStatus.CONFLICT
+        );
+      }
+      if (
+        await this.locationsRepository.isAnyClosedWithLock(
+          [fromLocationId, toLocationId],
+          tx
+        )
+      ) {
+        throw this.error(
+          I18N_KEYS.errors.locations.closed,
+          HttpStatus.CONFLICT
+        );
+      }
+      if (await this.wasMovedAgain(article, transfer, serialNumberIds, tx)) {
+        throw this.error(
+          I18N_KEYS.errors.transfers.moved_again,
+          HttpStatus.CONFLICT
+        );
+      }
+
+      if (serialNumberIds.length > 0) {
+        await this.articlesRepository.moveSerialNumbers(
+          serialNumberIds,
+          fromLocationId,
+          tx
+        );
+      }
+      await this.articlesRepository.changeStock(
+        article.id,
+        toLocationId,
+        -quantity,
+        tx
+      );
+      await this.articlesRepository.changeStock(
+        article.id,
+        fromLocationId,
+        quantity,
+        tx
+      );
+    });
+  }
+
+  private async wasMovedAgain(
+    article: ArticleWithStock,
+    transfer: Transfer,
+    serialNumberIds: string[],
+    tx: PrismaServiceTransaction
+  ): Promise<boolean> {
+    if (serialNumberIds.length === 0) {
+      // Pieces without serial numbers are all the same, only the count matters.
+      const available =
+        article.Stock.find(item => item.locationId === transfer.toLocationId)
+          ?.quantity ?? 0;
+
+      return available < transfer.quantity;
+    }
+
+    const stillThere = article.SerialNumbers.filter(
+      item =>
+        serialNumberIds.includes(item.id) &&
+        item.locationId === transfer.toLocationId
+    ).length;
+
+    if (stillThere < serialNumberIds.length) return true;
+
+    // A piece can also leave and come back.
+    const laterTransfers = await tx.transfer.count({
+      where: {
+        createdAt: { gt: transfer.createdAt },
+        SerialNumbers: { some: { serialNumberId: { in: serialNumberIds } } },
+      },
+    });
+
+    return laterTransfers > 0;
   }
 
   private readPieces(article: ArticleWithStock, dto: CreateTransferDto) {

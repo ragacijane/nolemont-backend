@@ -50,6 +50,7 @@ export const enTranslations = {
       central_warehouse: 'The central warehouse cannot be closed or deleted.',
       cannot_close:
         'The site cannot be closed: pieces still there: {{tools}}, transfers without a delivery note: {{transfers}}.',
+      closed: 'One of the locations is closed. Reopen it first.',
     },
     catalog: {
       not_found: "Catalog item with id: {{id}} doesn't exist.",
@@ -70,6 +71,11 @@ export const enTranslations = {
       serial_number_not_found: "The serial number doesn't exist.",
     },
     transfers: {
+      not_found: "The transfer doesn't exist.",
+      on_delivery_note:
+        'The transfer has a delivery note. Remove it from the note first.',
+      moved_again:
+        'The tool was already moved again, so this transfer cannot be discarded.',
       same_location: 'The source and destination must be different.',
       pieces_required: 'Select the pieces or enter the quantity to transfer.',
       not_enough_stock:
@@ -83,6 +89,9 @@ export const enTranslations = {
       already_on_note: 'Some of the transfers already have a delivery note.',
       mixed_routes:
         'All transfers on a delivery note must have the same source and destination.',
+      items_required: 'A delivery note must have at least one item.',
+      year_changed:
+        'The date must stay in {{year}}, because the number belongs to that year.',
     },
     files: {
       not_found_by_id: "File with id: {{id}} doesn't exist.",

@@ -48,6 +48,7 @@ export const I18N_KEYS = {
       in_use: 'errors.locations.in_use',
       central_warehouse: 'errors.locations.central_warehouse',
       cannot_close: 'errors.locations.cannot_close',
+      closed: 'errors.locations.closed',
     },
     catalog: {
       not_found: 'errors.catalog.not_found',
@@ -67,6 +68,9 @@ export const I18N_KEYS = {
       serial_number_not_found: 'errors.articles.serial_number_not_found',
     },
     transfers: {
+      not_found: 'errors.transfers.not_found',
+      on_delivery_note: 'errors.transfers.on_delivery_note',
+      moved_again: 'errors.transfers.moved_again',
       same_location: 'errors.transfers.same_location',
       pieces_required: 'errors.transfers.pieces_required',
       not_enough_stock: 'errors.transfers.not_enough_stock',
@@ -79,6 +83,8 @@ export const I18N_KEYS = {
       transfers_not_found: 'errors.delivery_notes.transfers_not_found',
       already_on_note: 'errors.delivery_notes.already_on_note',
       mixed_routes: 'errors.delivery_notes.mixed_routes',
+      items_required: 'errors.delivery_notes.items_required',
+      year_changed: 'errors.delivery_notes.year_changed',
     },
     files: {
       not_found_by_id: 'errors.files.not_found_by_id',

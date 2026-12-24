@@ -22,11 +22,22 @@ describe('TransfersService', () => {
   let service: TransfersService;
   let articles: Record<string, jest.Mock>;
   let locations: Record<string, jest.Mock>;
-  let tx: { transfer: { create: jest.Mock } };
+  let tx: { transfer: Record<string, jest.Mock> };
 
   beforeEach(() => {
     tx = {
       transfer: {
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'transfer',
+          articleId: 'article',
+          fromLocationId: WAREHOUSE.id,
+          toLocationId: SITE.id,
+          quantity: 1,
+          createdAt: new Date('2026-12-23'),
+          SerialNumbers: [{ serialNumberId: 's3' }],
+        }),
+        deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+        count: jest.fn().mockResolvedValue(0),
         create: jest.fn().mockResolvedValue({
           id: 'transfer',
           Article: { id: 'article', Brand: null },
@@ -54,7 +65,10 @@ describe('TransfersService', () => {
       moveSerialNumbers: jest.fn(),
       changeStock: jest.fn(),
     };
-    locations = { isClosedWithLock: jest.fn().mockResolvedValue(false) };
+    locations = {
+      isClosedWithLock: jest.fn().mockResolvedValue(false),
+      isAnyClosedWithLock: jest.fn().mockResolvedValue(false),
+    };
     service = new TransfersService(
       {} as any,
       articles as any,
@@ -137,6 +151,79 @@ describe('TransfersService', () => {
 
     await expect(service.create(dto(), 'user')).rejects.toMatchObject({
       status: HttpStatus.NOT_FOUND,
+    });
+  });
+
+  describe('discard', () => {
+    const expectConflict = async () => {
+      await expect(service.discard('transfer')).rejects.toMatchObject({
+        status: HttpStatus.CONFLICT,
+      });
+      expect(articles.changeStock).not.toHaveBeenCalled();
+    };
+
+    it('should return the pieces to the source', async () => {
+      await service.discard('transfer');
+
+      expect(tx.transfer.deleteMany).toHaveBeenCalledWith({
+        where: { id: 'transfer', deliveryNoteId: null },
+      });
+      expect(articles.moveSerialNumbers).toHaveBeenCalledWith(
+        ['s3'],
+        WAREHOUSE.id,
+        tx
+      );
+      expect(articles.changeStock.mock.calls).toEqual([
+        ['article', SITE.id, -1, tx],
+        ['article', WAREHOUSE.id, 1, tx],
+      ]);
+    });
+
+    it('should reject a transfer with a delivery note', async () => {
+      tx.transfer.deleteMany.mockResolvedValue({ count: 0 });
+      await expectConflict();
+    });
+
+    it('should reject a transfer of a closed site', async () => {
+      locations.isAnyClosedWithLock.mockResolvedValue(true);
+      await expectConflict();
+    });
+
+    it('should reject pieces that are elsewhere now', async () => {
+      const article = await articles.lock();
+      articles.lock.mockResolvedValue({
+        ...article,
+        SerialNumbers: [{ id: 's3', locationId: WAREHOUSE.id }],
+      });
+      await expectConflict();
+    });
+
+    it('should reject pieces that left and came back', async () => {
+      tx.transfer.count.mockResolvedValue(2);
+      await expectConflict();
+    });
+
+    it('should check the quantity of articles without serial numbers', async () => {
+      const transfer = await tx.transfer.findUnique();
+      tx.transfer.findUnique.mockResolvedValue({
+        ...transfer,
+        quantity: 3,
+        SerialNumbers: [],
+      });
+      articles.lock.mockResolvedValue({
+        id: 'article',
+        Stock: [{ locationId: SITE.id, quantity: 2 }],
+        SerialNumbers: [],
+      });
+      await expectConflict();
+    });
+
+    it('should return 404 for a missing transfer', async () => {
+      tx.transfer.findUnique.mockResolvedValue(null);
+
+      await expect(service.discard('transfer')).rejects.toMatchObject({
+        status: HttpStatus.NOT_FOUND,
+      });
     });
   });
 });

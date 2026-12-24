@@ -4,6 +4,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
   UseGuards,
@@ -23,6 +24,7 @@ import {
   CreateDeliveryNoteDto,
   DeliveryNoteQueryDto,
   DeliveryNoteResponseDto,
+  UpdateDeliveryNoteDto,
 } from './dto/delivery-note.dto';
 
 /** Delivery notes document transfers, so they share the transfer permissions. */
@@ -60,5 +62,20 @@ export class DeliveryNotesController {
   @Post()
   create(@Body() dto: CreateDeliveryNoteDto, @CurrentUserId() userId: string) {
     return this.deliveryNotesService.create(dto, userId);
+  }
+
+  @SetPermissions([PermissionEnum.PERM_TRANSFER_CREATE])
+  @ApiOperationSummary(
+    'Update delivery note',
+    'Removed transfers stay as transfers without a delivery note. The number does not change.'
+  )
+  @ApiAutoResponse({ type: DeliveryNoteResponseDto })
+  @ApiUuidParam('id', 'Delivery note UUID.')
+  @Patch(':id')
+  update(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: UpdateDeliveryNoteDto
+  ) {
+    return this.deliveryNotesService.update(id, dto);
   }
 }

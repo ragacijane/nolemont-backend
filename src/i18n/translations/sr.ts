@@ -60,6 +60,8 @@ export const srTranslations: TranslationShape<typeof enTranslations> = {
       central_warehouse: 'Centralni magacin ne može biti zatvoren ni obrisan.',
       cannot_close:
         'Gradilište ne može da se zatvori. Preostalo komada alata: {{tools}}, premeštaja bez otpremnice: {{transfers}}.',
+      closed:
+        'Polazno ili odredišno gradilište je zatvoreno. Prvo ga ponovo otvorite.',
     },
     catalog: {
       not_found: 'Stavka ne postoji. Možda je u međuvremenu obrisana.',
@@ -82,6 +84,11 @@ export const srTranslations: TranslationShape<typeof enTranslations> = {
       serial_number_not_found: 'Komad sa ovim serijskim brojem ne postoji.',
     },
     transfers: {
+      not_found: 'Premeštaj ne postoji. Možda je u međuvremenu odbačen.',
+      on_delivery_note:
+        'Premeštaj je na otpremnici. Prvo ga izbacite sa otpremnice.',
+      moved_again:
+        'Alat je posle ovog premeštaja ponovo premešten, pa premeštaj ne može da se odbaci. Prvo odbacite noviji premeštaj ili vratite alat.',
       same_location: 'Polazno i odredišno mesto moraju biti različiti.',
       pieces_required: 'Izaberite komade ili unesite količinu za premeštaj.',
       not_enough_stock:
@@ -97,6 +104,9 @@ export const srTranslations: TranslationShape<typeof enTranslations> = {
         'Neki od izabranih premeštaja već ima otpremnicu. Osvežite podatke.',
       mixed_routes:
         'Svi premeštaji na jednoj otpremnici moraju imati isto polazno i odredišno mesto.',
+      items_required: 'Otpremnica mora imati bar jednu stavku.',
+      year_changed:
+        'Datum mora ostati u {{year}}. godini, jer broj otpremnice pripada toj godini.',
     },
     files: {
       not_found_by_id: 'Fajl ne postoji.',
