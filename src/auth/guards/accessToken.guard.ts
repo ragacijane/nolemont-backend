@@ -4,11 +4,9 @@ import {
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Request } from 'express';
 import { AuthGuard } from '@nestjs/passport';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { I18nService } from 'src/i18n/i18n.service';
-import { extractAccessTokenFromRequest } from '../auth-token-extractor';
 
 @Injectable()
 export class AccessTokenGuard extends AuthGuard('jwt') {
@@ -33,13 +31,13 @@ export class AccessTokenGuard extends AuthGuard('jwt') {
       return user;
     }
 
-    const request = context.switchToHttp().getRequest<Request>();
     const isPublic = this.reflector.getAllAndOverride('isPublic', [
       context.getHandler(),
       context.getClass(),
     ]);
 
-    if (isPublic && !extractAccessTokenFromRequest(request)) {
+    // An invalid or expired cookie must not block sign-in and token refresh.
+    if (isPublic) {
       return null as TUser;
     }
 

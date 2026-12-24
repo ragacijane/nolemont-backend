@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { Prisma } from '@prisma/client';
 import { I18nService } from 'src/i18n/i18n.service';
 import { CreateLocationDto } from './dto/create-location.dto';
+import { CENTRAL_WAREHOUSE_ID } from './locations.constants';
 import { LocationsRepository } from './locations.repository';
 import { LocationsService } from './locations.service';
 
@@ -17,6 +18,7 @@ function buildLocation(overrides: Record<string, unknown> = {}) {
     primaryContact: '',
     address: '',
     openedAt: null,
+    closedAt: null,
     createdAt: CREATED_AT,
     updatedAt: CREATED_AT,
     ...overrides,
@@ -42,6 +44,8 @@ describe('LocationsService', () => {
       updateLocationById: jest.fn(),
       deleteLocationById: jest.fn(),
       countLocationReferences: jest.fn(),
+      countClosingBlockers: jest.fn(),
+      executeTransaction: jest.fn(callback => callback('tx')),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -79,6 +83,7 @@ describe('LocationsService', () => {
         primaryContact: '',
         address: '',
         openedAt: null,
+        closedAt: null,
         createdAt: CREATED_AT,
         updatedAt: CREATED_AT,
       });
@@ -111,7 +116,7 @@ describe('LocationsService', () => {
         testLocationsService.create({ code: 'CM', name: 'Duplicate' })
       ).rejects.toThrow(
         new HttpException(
-          'Location with code: CM already exists.',
+          'Gradilište ili magacin sa šifrom CM već postoji.',
           HttpStatus.CONFLICT
         )
       );
@@ -147,7 +152,7 @@ describe('LocationsService', () => {
 
       await expect(testLocationsService.findOne(LOCATION_ID)).rejects.toThrow(
         new HttpException(
-          `Location with id: ${LOCATION_ID} doesn't exist.`,
+          'Gradilište ne postoji. Možda je u međuvremenu obrisano.',
           HttpStatus.NOT_FOUND
         )
       );
@@ -171,7 +176,7 @@ describe('LocationsService', () => {
         testLocationsService.update(LOCATION_ID, { name: 'New' })
       ).rejects.toThrow(
         new HttpException(
-          `Location with id: ${LOCATION_ID} doesn't exist.`,
+          'Gradilište ne postoji. Možda je u međuvremenu obrisano.',
           HttpStatus.NOT_FOUND
         )
       );
@@ -206,9 +211,91 @@ describe('LocationsService', () => {
         testLocationsService.update(LOCATION_ID, { code: 'TAKEN' })
       ).rejects.toThrow(
         new HttpException(
-          'Location with code: TAKEN already exists.',
+          'Gradilište ili magacin sa šifrom TAKEN već postoji.',
           HttpStatus.CONFLICT
         )
+      );
+    });
+  });
+
+  describe('close', () => {
+    it('should close a site without tools and open paperwork', async () => {
+      const closedAt = new Date('2026-12-23T18:00:00.000Z');
+      mockRepository.getLocationById.mockResolvedValueOnce(buildLocation());
+      mockRepository.updateLocationById.mockResolvedValueOnce(
+        buildLocation({ closedAt })
+      );
+      mockRepository.countClosingBlockers.mockResolvedValueOnce({
+        tools: 0,
+        transfersWithoutNote: 0,
+      });
+
+      const result = await testLocationsService.close(LOCATION_ID);
+
+      expect(result.closedAt).toBe(closedAt);
+      expect(mockRepository.updateLocationById).toHaveBeenCalledWith(
+        LOCATION_ID,
+        { closedAt: expect.any(Date) },
+        'tx'
+      );
+    });
+
+    it.each([
+      { tools: 2, transfersWithoutNote: 0 },
+      { tools: 0, transfersWithoutNote: 1 },
+    ])('should throw 409 while %o remain', async blockers => {
+      mockRepository.getLocationById.mockResolvedValueOnce(buildLocation());
+      mockRepository.updateLocationById.mockResolvedValueOnce(buildLocation());
+      mockRepository.countClosingBlockers.mockResolvedValueOnce(blockers);
+
+      await expect(testLocationsService.close(LOCATION_ID)).rejects.toThrow(
+        new HttpException(
+          `Gradilište ne može da se zatvori. Preostalo komada alata: ${blockers.tools}, premeštaja bez otpremnice: ${blockers.transfersWithoutNote}.`,
+          HttpStatus.CONFLICT
+        )
+      );
+    });
+
+    it('should never close or delete the central warehouse', async () => {
+      mockRepository.getLocationById.mockResolvedValue(
+        buildLocation({ id: CENTRAL_WAREHOUSE_ID })
+      );
+
+      await expect(
+        testLocationsService.close(CENTRAL_WAREHOUSE_ID)
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+      await expect(
+        testLocationsService.remove(CENTRAL_WAREHOUSE_ID)
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+      expect(mockRepository.updateLocationById).not.toHaveBeenCalled();
+      expect(mockRepository.deleteLocationById).not.toHaveBeenCalled();
+    });
+
+    it('should keep the original date of a closed site', async () => {
+      mockRepository.getLocationById.mockResolvedValueOnce(
+        buildLocation({ closedAt: CREATED_AT })
+      );
+
+      const result = await testLocationsService.close(LOCATION_ID);
+
+      expect(result.closedAt).toBe(CREATED_AT);
+      expect(mockRepository.updateLocationById).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reopen', () => {
+    it('should clear the closing date', async () => {
+      mockRepository.getLocationById.mockResolvedValueOnce(
+        buildLocation({ closedAt: CREATED_AT })
+      );
+      mockRepository.updateLocationById.mockResolvedValueOnce(buildLocation());
+
+      const result = await testLocationsService.reopen(LOCATION_ID);
+
+      expect(result.closedAt).toBeNull();
+      expect(mockRepository.updateLocationById).toHaveBeenCalledWith(
+        LOCATION_ID,
+        { closedAt: null }
       );
     });
   });
@@ -219,7 +306,7 @@ describe('LocationsService', () => {
 
       await expect(testLocationsService.remove(LOCATION_ID)).rejects.toThrow(
         new HttpException(
-          `Location with id: ${LOCATION_ID} doesn't exist.`,
+          'Gradilište ne postoji. Možda je u međuvremenu obrisano.',
           HttpStatus.NOT_FOUND
         )
       );

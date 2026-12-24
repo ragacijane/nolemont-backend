@@ -1,0 +1,554 @@
+{
+  "brands": [
+    {
+      "id": "brand-makita",
+      "code": "MAKITA",
+      "name": "Makita",
+      "description": "Akumulatorski i električni alati"
+    },
+    {
+      "id": "brand-hilti",
+      "code": "HILTI",
+      "name": "Hilti",
+      "description": "Profesionalni građevinski alati"
+    },
+    {
+      "id": "brand-bosch",
+      "code": "BOSCH",
+      "name": "Bosch",
+      "description": "Električni, akumulatorski i merni alati"
+    },
+    {
+      "id": "brand-milwaukee",
+      "code": "MILWAUKEE",
+      "name": "Milwaukee",
+      "description": "Profesionalni akumulatorski i električni alati"
+    },
+    {
+      "id": "brand-stanley",
+      "code": "STANLEY",
+      "name": "Stanley",
+      "description": "Ručni alati i pribor"
+    },
+    {
+      "id": "brand-facom",
+      "code": "FACOM",
+      "name": "Facom",
+      "description": "Profesionalni ručni i servisni alati"
+    },
+    {
+      "id": "brand-leica",
+      "code": "LEICA",
+      "name": "Leica",
+      "description": "Geodetska i laserska merna oprema"
+    },
+    {
+      "id": "brand-fluke",
+      "code": "FLUKE",
+      "name": "Fluke",
+      "description": "Elektronski merni i dijagnostički uređaji"
+    },
+    {
+      "id": "brand-3m",
+      "code": "3M",
+      "name": "3M",
+      "description": "Lična zaštitna oprema i industrijski proizvodi"
+    },
+    {
+      "id": "brand-height-secure",
+      "code": "HEIGHT_SECURE",
+      "name": "Height Secure",
+      "description": "Oprema za zaštitu pri radu na visini"
+    },
+    {
+      "id": "brand-kubota",
+      "code": "KUBOTA",
+      "name": "Kubota",
+      "description": "Građevinske i radne mašine"
+    },
+    {
+      "id": "brand-wacker-neuson",
+      "code": "WACKER_NEUSON",
+      "name": "Wacker Neuson",
+      "description": "Građevinske mašine i oprema za sabijanje"
+    },
+    {
+      "id": "brand-dewalt",
+      "code": "DEWALT",
+      "name": "DeWalt",
+      "description": "Profesionalni električni i akumulatorski alati"
+    },
+    {
+      "id": "brand-bahco",
+      "code": "BAHCO",
+      "name": "Bahco",
+      "description": "Ručni alati i profesionalne garniture"
+    },
+    {
+      "id": "brand-topcon",
+      "code": "TOPCON",
+      "name": "Topcon",
+      "description": "Geodetska i optička merna oprema"
+    }
+  ],
+  "categories": [
+    {
+      "id": "cat-power",
+      "code": "ELA",
+      "name": "Pogonski alati",
+      "description": "Alati sa električnim ili akumulatorskim pogonom"
+    },
+    {
+      "id": "cat-hand",
+      "code": "RUA",
+      "name": "Ručni alati",
+      "description": "Ručni alati i garniture"
+    },
+    {
+      "id": "cat-measuring",
+      "code": "MER",
+      "name": "Merna oprema",
+      "description": "Uređaji za merenje i kontrolu"
+    },
+    {
+      "id": "cat-safety",
+      "code": "ZAŠ",
+      "name": "Zaštitna oprema",
+      "description": "Lična i kolektivna zaštitna oprema"
+    },
+    {
+      "id": "cat-heavy",
+      "code": "TEŠ",
+      "name": "Teške mašine",
+      "description": "Građevinske mašine i oprema"
+    }
+  ],
+  "toolGroups": [
+    {
+      "id": "drilling-fastening",
+      "code": "DRILLING_FASTENING",
+      "name": "Bušenje i zavrtanje",
+      "description": "Alati za bušenje, zavrtanje i odvrtanje."
+    },
+    {
+      "id": "hammer-demolition",
+      "code": "HAMMER_DEMOLITION",
+      "name": "Čekići i rušenje",
+      "description": "Alati za udarno bušenje, štemovanje i rušenje."
+    },
+    {
+      "id": "sawing-cutting",
+      "code": "SAWING_CUTTING",
+      "name": "Testere i sečenje",
+      "description": "Alati za rezanje različitih materijala."
+    },
+    {
+      "id": "grinding-polishing",
+      "code": "GRINDING_POLISHING",
+      "name": "Brušenje i poliranje",
+      "description": "Alati za brušenje, završnu obradu i poliranje."
+    },
+    {
+      "id": "woodworking",
+      "code": "WOODWORKING",
+      "name": "Obrada drveta",
+      "description": "Alati namenjeni obradi drveta."
+    },
+    {
+      "id": "multi-tools",
+      "code": "MULTI_TOOLS",
+      "name": "Višenamenski alati",
+      "description": ""
+    },
+    {
+      "id": "dust-extraction",
+      "code": "DUST_EXTRACTION",
+      "name": "Usisavanje i otprašivanje",
+      "description": ""
+    },
+    {
+      "id": "other",
+      "code": "OTHER",
+      "name": "Ostalo",
+      "description": ""
+    }
+  ],
+  "toolTypes": [
+    {
+      "id": "drill",
+      "code": "DRILL",
+      "groupId": "drilling-fastening",
+      "name": "Bušilica",
+      "description": ""
+    },
+    {
+      "id": "drill-driver",
+      "code": "DRILL_DRIVER",
+      "groupId": "drilling-fastening",
+      "name": "Bušilica-odvijač",
+      "description": ""
+    },
+    {
+      "id": "impact-drill",
+      "code": "IMPACT_DRILL",
+      "groupId": "drilling-fastening",
+      "name": "Udarna bušilica",
+      "description": ""
+    },
+    {
+      "id": "impact-drill-driver",
+      "code": "IMPACT_DRILL_DRIVER",
+      "groupId": "drilling-fastening",
+      "name": "Udarna bušilica-odvijač",
+      "description": ""
+    },
+    {
+      "id": "impact-driver",
+      "code": "IMPACT_DRIVER",
+      "groupId": "drilling-fastening",
+      "name": "Udarni odvijač",
+      "description": ""
+    },
+    {
+      "id": "impact-wrench",
+      "code": "IMPACT_WRENCH",
+      "groupId": "drilling-fastening",
+      "name": "Udarni ključ",
+      "description": ""
+    },
+    {
+      "id": "screwdriver",
+      "code": "SCREWDRIVER",
+      "groupId": "drilling-fastening",
+      "name": "Odvijač",
+      "description": ""
+    },
+    {
+      "id": "angle-drill",
+      "code": "ANGLE_DRILL",
+      "groupId": "drilling-fastening",
+      "name": "Ugaona bušilica",
+      "description": ""
+    },
+    {
+      "id": "diamond-drill",
+      "code": "DIAMOND_DRILL",
+      "groupId": "drilling-fastening",
+      "name": "Dijamantska bušilica",
+      "description": ""
+    },
+    {
+      "id": "sds-plus-hammer",
+      "code": "SDS_PLUS_HAMMER",
+      "groupId": "hammer-demolition",
+      "name": "SDS Plus čekić",
+      "description": ""
+    },
+    {
+      "id": "sds-max-hammer",
+      "code": "SDS_MAX_HAMMER",
+      "groupId": "hammer-demolition",
+      "name": "SDS Max čekić",
+      "description": ""
+    },
+    {
+      "id": "demolition-hammer",
+      "code": "DEMOLITION_HAMMER",
+      "groupId": "hammer-demolition",
+      "name": "Čekić za rušenje",
+      "description": ""
+    },
+    {
+      "id": "circular-saw",
+      "code": "CIRCULAR_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Kružna testera",
+      "description": ""
+    },
+    {
+      "id": "jigsaw",
+      "code": "JIGSAW",
+      "groupId": "sawing-cutting",
+      "name": "Ubodna testera",
+      "description": ""
+    },
+    {
+      "id": "reciprocating-saw",
+      "code": "RECIPROCATING_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Sabljasta testera",
+      "description": ""
+    },
+    {
+      "id": "mitre-saw",
+      "code": "MITRE_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Potezna testera",
+      "description": ""
+    },
+    {
+      "id": "table-saw",
+      "code": "TABLE_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Stona testera",
+      "description": ""
+    },
+    {
+      "id": "concrete-saw",
+      "code": "CONCRETE_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Testera za beton",
+      "description": ""
+    },
+    {
+      "id": "band-saw",
+      "code": "BAND_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Tračna testera",
+      "description": ""
+    },
+    {
+      "id": "metal-saw",
+      "code": "METAL_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Testera za metal",
+      "description": ""
+    },
+    {
+      "id": "wire-saw",
+      "code": "WIRE_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Testera sa sajlom",
+      "description": ""
+    },
+    {
+      "id": "wall-saw",
+      "code": "WALL_SAW",
+      "groupId": "sawing-cutting",
+      "name": "Zidna testera",
+      "description": ""
+    },
+    {
+      "id": "cutter",
+      "code": "CUTTER",
+      "groupId": "sawing-cutting",
+      "name": "Rezač",
+      "description": ""
+    },
+    {
+      "id": "nibbler",
+      "code": "NIBBLER",
+      "groupId": "sawing-cutting",
+      "name": "Grickalica za lim",
+      "description": ""
+    },
+    {
+      "id": "metal-shears",
+      "code": "METAL_SHEARS",
+      "groupId": "sawing-cutting",
+      "name": "Makaze za metal",
+      "description": ""
+    },
+    {
+      "id": "power-cutter",
+      "code": "POWER_CUTTER",
+      "groupId": "sawing-cutting",
+      "name": "Sekač",
+      "description": ""
+    },
+    {
+      "id": "angle-grinder",
+      "code": "ANGLE_GRINDER",
+      "groupId": "grinding-polishing",
+      "name": "Ugaona brusilica",
+      "description": ""
+    },
+    {
+      "id": "die-grinder",
+      "code": "DIE_GRINDER",
+      "groupId": "grinding-polishing",
+      "name": "Ravna brusilica",
+      "description": ""
+    },
+    {
+      "id": "random-orbit-sander",
+      "code": "RANDOM_ORBIT_SANDER",
+      "groupId": "grinding-polishing",
+      "name": "Ekscentrična brusilica",
+      "description": ""
+    },
+    {
+      "id": "finishing-sander",
+      "code": "FINISHING_SANDER",
+      "groupId": "grinding-polishing",
+      "name": "Vibraciona brusilica",
+      "description": ""
+    },
+    {
+      "id": "belt-sander",
+      "code": "BELT_SANDER",
+      "groupId": "grinding-polishing",
+      "name": "Tračna brusilica",
+      "description": ""
+    },
+    {
+      "id": "polisher",
+      "code": "POLISHER",
+      "groupId": "grinding-polishing",
+      "name": "Polirka",
+      "description": ""
+    },
+    {
+      "id": "router",
+      "code": "ROUTER",
+      "groupId": "woodworking",
+      "name": "Glodalica",
+      "description": ""
+    },
+    {
+      "id": "planer",
+      "code": "PLANER",
+      "groupId": "woodworking",
+      "name": "Hoblerica",
+      "description": ""
+    },
+    {
+      "id": "multi-tool",
+      "code": "MULTI_TOOL",
+      "groupId": "multi-tools",
+      "name": "Multifunkcionalni alat",
+      "description": ""
+    },
+    {
+      "id": "mixer",
+      "code": "MIXER",
+      "groupId": "multi-tools",
+      "name": "Mešač",
+      "description": ""
+    },
+    {
+      "id": "heat-gun",
+      "code": "HEAT_GUN",
+      "groupId": "multi-tools",
+      "name": "Fen za vrući vazduh",
+      "description": ""
+    },
+    {
+      "id": "concrete-vibrator",
+      "code": "CONCRETE_VIBRATOR",
+      "groupId": "multi-tools",
+      "name": "Vibrator za beton",
+      "description": ""
+    },
+    {
+      "id": "dispenser",
+      "code": "DISPENSER",
+      "groupId": "multi-tools",
+      "name": "Dozator",
+      "description": ""
+    },
+    {
+      "id": "vacuum-cleaner",
+      "code": "VACUUM_CLEANER",
+      "groupId": "dust-extraction",
+      "name": "Usisivač",
+      "description": ""
+    },
+    {
+      "id": "blower",
+      "code": "BLOWER",
+      "groupId": "dust-extraction",
+      "name": "Duvač",
+      "description": ""
+    },
+    {
+      "id": "nailer",
+      "code": "NAILER",
+      "groupId": "other",
+      "name": "Ekserica",
+      "description": ""
+    },
+    {
+      "id": "stapler",
+      "code": "STAPLER",
+      "groupId": "other",
+      "name": "Heftalica",
+      "description": ""
+    },
+    {
+      "id": "direct-fastening-tool",
+      "code": "DIRECT_FASTENING_TOOL",
+      "groupId": "other",
+      "name": "Alat za direktno pričvršćivanje",
+      "description": ""
+    },
+    {
+      "id": "riveting-tool",
+      "code": "RIVETING_TOOL",
+      "groupId": "other",
+      "name": "Alat za zakivanje",
+      "description": ""
+    },
+    {
+      "id": "cable-crimper",
+      "code": "CABLE_CRIMPER",
+      "groupId": "other",
+      "name": "Klešta za kablove",
+      "description": ""
+    },
+    {
+      "id": "punching-tool",
+      "code": "PUNCHING_TOOL",
+      "groupId": "other",
+      "name": "Probijač",
+      "description": ""
+    },
+    {
+      "id": "other-tool",
+      "code": "OTHER_TOOL",
+      "groupId": "other",
+      "name": "Ostalo",
+      "description": ""
+    }
+  ],
+  "impactTypes": [
+    {
+      "id": "no-impact",
+      "code": "NO_IMPACT",
+      "name": "Bez udara",
+      "description": ""
+    },
+    {
+      "id": "impact",
+      "code": "IMPACT",
+      "name": "Udarni",
+      "description": ""
+    },
+    {
+      "id": "hammer",
+      "code": "HAMMER",
+      "name": "Čekić",
+      "description": ""
+    },
+    {
+      "id": "not-applicable",
+      "code": "NOT_APPLICABLE",
+      "name": "Nije primenljivo",
+      "description": ""
+    }
+  ],
+  "powerSources": [
+    {
+      "id": "battery",
+      "code": "BATTERY",
+      "name": "Akumulatorski",
+      "description": ""
+    },
+    {
+      "id": "corded",
+      "code": "CORDED",
+      "name": "Električni",
+      "description": ""
+    }
+  ]
+}

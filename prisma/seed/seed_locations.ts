@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
+import { CENTRAL_WAREHOUSE_ID } from '../../src/locations/locations.constants';
 import { buildDatabaseUrl } from '../../src/prisma/database-url';
 
 const adapter = new PrismaPg({
@@ -10,7 +11,7 @@ const prisma = new PrismaClient({ adapter });
 
 const LOCATIONS: { id: string; code: string; name: string }[] = [
   {
-    id: 'c89e9e66-a2a6-5c62-beb0-0293dc55ddd8',
+    id: CENTRAL_WAREHOUSE_ID,
     code: 'CM',
     name: 'Centralni magacin',
   },
@@ -66,21 +67,19 @@ const LOCATIONS: { id: string; code: string; name: string }[] = [
   },
 ];
 
+/**
+ * The central warehouse must always exist. Construction sites are added only to
+ * a new database, so sites renamed or deleted by users stay that way.
+ */
 export async function seedLocations() {
-  for (const location of LOCATIONS) {
-    await prisma.location.upsert({
-      where: { code: location.code },
-      update: { name: location.name },
-      create: {
-        id: location.id,
-        code: location.code,
-        name: location.name,
-        primaryContact: '',
-        address: '',
-        openedAt: null,
-      },
-    });
-  }
+  const isNewDatabase = (await prisma.location.count()) === 0;
 
-  console.log(`[seed] ${LOCATIONS.length} locations ready.`);
+  await prisma.location.createMany({
+    data: isNewDatabase
+      ? LOCATIONS
+      : LOCATIONS.filter(location => location.id === CENTRAL_WAREHOUSE_ID),
+    skipDuplicates: true,
+  });
+
+  console.log('[seed] Locations ready.');
 }

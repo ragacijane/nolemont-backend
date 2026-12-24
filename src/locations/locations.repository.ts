@@ -45,6 +45,40 @@ export class LocationsRepository extends BaseRepository {
     return tx.location.delete({ where: { id } });
   }
 
+  /**
+   * Keeps the location from being closed until the transaction ends, so a
+   * parallel transfer cannot bring tools to a site that is just being closed.
+   */
+  async isClosedWithLock(
+    id: string,
+    tx: PrismaServiceTransaction
+  ): Promise<boolean> {
+    const rows = await tx.$queryRaw<{ closed: boolean }[]>`
+      SELECT closed_at IS NOT NULL AS closed
+      FROM locations WHERE id = ${id} FOR SHARE`;
+
+    return rows[0]?.closed ?? false;
+  }
+
+  /** What still has to be resolved before the location can be closed. */
+  async countClosingBlockers(
+    id: string,
+    tx: PrismaServiceTransaction = this.prisma
+  ): Promise<{ tools: number; transfersWithoutNote: number }> {
+    const stock = await tx.articleStock.aggregate({
+      where: { locationId: id },
+      _sum: { quantity: true },
+    });
+    const transfersWithoutNote = await tx.transfer.count({
+      where: {
+        deliveryNoteId: null,
+        OR: [{ fromLocationId: id }, { toLocationId: id }],
+      },
+    });
+
+    return { tools: stock._sum.quantity ?? 0, transfersWithoutNote };
+  }
+
   async countLocationReferences(
     id: string,
     tx: PrismaServiceTransaction = this.prisma

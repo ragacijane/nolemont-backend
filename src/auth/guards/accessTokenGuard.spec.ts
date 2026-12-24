@@ -71,6 +71,19 @@ describe('AccessTokenGuard', () => {
     ).toBe(user);
   });
 
+  it('should allow public route with an invalid token', () => {
+    jest.spyOn(testReflector, 'getAllAndOverride').mockReturnValue(true);
+
+    const context = createContext({
+      cookies: { access_token: 'invalid-token' },
+      headers: {},
+    });
+
+    expect(
+      testAccessTokenGuard.handleRequest(undefined, false, undefined, context)
+    ).toBeNull();
+  });
+
   it('should throw unauthorized for protected route without token', () => {
     jest.spyOn(testReflector, 'getAllAndOverride').mockReturnValue(false);
 

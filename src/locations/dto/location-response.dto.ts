@@ -24,6 +24,14 @@ export class LocationResponseDto {
   })
   openedAt!: string | null;
 
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Set when the construction site is closed.',
+  })
+  closedAt!: Date | null;
+
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: Date;
 

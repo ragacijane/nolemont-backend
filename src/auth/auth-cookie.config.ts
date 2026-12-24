@@ -26,6 +26,16 @@ function isProductionEnvironment() {
   );
 }
 
+/**
+ * Browsers drop Secure cookies on plain http, so a production server without
+ * https needs COOKIE_SECURE=false.
+ */
+function shouldUseSecureCookies() {
+  const value = process.env[EnvironmentVariableKey.COOKIE_SECURE];
+
+  return value ? value.toLowerCase() === 'true' : isProductionEnvironment();
+}
+
 function getBaseAuthCookieOptions(): CookieOptions {
   const domain = getCookieDomain();
 
@@ -33,7 +43,7 @@ function getBaseAuthCookieOptions(): CookieOptions {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    secure: isProductionEnvironment(),
+    secure: shouldUseSecureCookies(),
     ...(domain ? { domain } : {}),
   };
 }

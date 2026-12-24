@@ -7,9 +7,10 @@ import { UnexpectedExceptionHandlerFilter } from './unexpected-exception-handler
 @Global()
 @Module({
   providers: [
+    // Nest runs global filters from last to first, so the catch-all goes first.
+    { provide: APP_FILTER, useClass: UnexpectedExceptionHandlerFilter },
     { provide: APP_FILTER, useClass: UnexposableExceptionHandlerFilter },
     { provide: APP_FILTER, useClass: ExposableExceptionHandlerFilter },
-    { provide: APP_FILTER, useClass: UnexpectedExceptionHandlerFilter },
   ],
 })
 export class ExceptionHandler {}

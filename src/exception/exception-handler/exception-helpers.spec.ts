@@ -89,13 +89,13 @@ describe('Exception helper functions', () => {
     it('should normalize validation exception responses', () => {
       const exception = new BadRequestException({
         statusCode: 400,
-        message: 'Bad Request.',
+        message: 'Uneti podaci nisu ispravni.',
         errors: ['email must be an email'],
       });
 
       expect(ExceptionHelpers.normalizeHttpException(exception)).toEqual({
         statusCode: 400,
-        message: 'Bad Request.',
+        message: 'Uneti podaci nisu ispravni.',
         errors: ['email must be an email'],
       });
     });
@@ -105,7 +105,7 @@ describe('Exception helper functions', () => {
 
       expect(ExceptionHelpers.normalizeHttpException(exception)).toEqual({
         statusCode: 400,
-        message: 'Bad Request.',
+        message: 'Uneti podaci nisu ispravni.',
         errors: ['Custom bad request'],
       });
     });

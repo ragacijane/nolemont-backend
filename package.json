@@ -30,7 +30,8 @@
     "build:verify:check": "npm run verify:check && npm run build",
     "prepare": "husky install",
     "prisma:generate": "npx prisma generate",
-    "prisma:seed": "npx prisma db seed"
+    "prisma:seed": "npx prisma db seed",
+    "prisma:seed:tmp": "ts-node prisma/seed/tmp_seed.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.883.0",

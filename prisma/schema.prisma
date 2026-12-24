@@ -39,7 +39,8 @@ model User {
   roleId       String       @map("role_id")
   refreshToken String       @map("refresh_token")
 
-  Transfers Transfer[]
+  Transfers     Transfer[]
+  DeliveryNotes DeliveryNote[]
 
   @@map("users")
 }
@@ -131,13 +132,14 @@ enum RecordStatus {
   @@map("RecordStatus")
 }
 
-enum ArticleStatus {
+/// Condition of one physical piece. Whether it is in use is not stored: a piece
+/// is in use when its location is not the central warehouse.
+enum SerialNumberStatus {
   AVAILABLE
-  IN_USE
   MAINTENANCE
   RESERVED
 
-  @@map("ArticleStatus")
+  @@map("SerialNumberStatus")
 }
 
 /// Manufacturer (Makita, Hilti...).
@@ -247,31 +249,45 @@ model Location {
   name           String
   primaryContact String    @default("") @map("primary_contact")
   openedAt       DateTime? @map("opened_at") @db.Date
+  /// Set when a construction site is closed. Closed sites cannot receive tools.
+  closedAt       DateTime? @map("closed_at")
   address        String    @default("")
 
-  Stock          ArticleStock[]
-  SerialNumbers  ArticleSerialNumber[]
-  TransfersFrom  Transfer[]            @relation("TransferFromLocation")
-  TransfersTo    Transfer[]            @relation("TransferToLocation")
-  PrefillDefault ArticlePrefill[]
+  Stock             ArticleStock[]
+  SerialNumbers     ArticleSerialNumber[]
+  TransfersFrom     Transfer[]            @relation("TransferFromLocation")
+  TransfersTo       Transfer[]            @relation("TransferToLocation")
+  PrefillDefault    ArticlePrefill[]
+  DeliveryNotesFrom DeliveryNote[]        @relation("DeliveryNoteFromLocation")
+  DeliveryNotesTo   DeliveryNote[]        @relation("DeliveryNoteToLocation")
 
   @@map("locations")
 }
 
-/// Inventory article (a tool model). Total quantity = sum of ArticleStock rows.
+/// Inventory article (a tool model, e.g. Makita DDF482). Two identical tools with
+/// different serial numbers are one article with two ArticleSerialNumber rows.
+/// Total quantity = sum of ArticleStock rows.
 model Article {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
+  /// Internal code printed on delivery notes (e.g. AL-0014).
+  code          String    @unique
   name          String
-  modelNumber   String?       @map("model_number")
-  catalogNumber String?       @map("catalog_number")
+  modelNumber   String?   @map("model_number")
+  catalogNumber String?   @map("catalog_number")
   description   String?
-  purchaseDate  DateTime?     @map("purchase_date") @db.Date
-  vendor        String        @default("")
-  invoiceNumber String        @default("") @map("invoice_number")
-  status        ArticleStatus @default(AVAILABLE)
+  purchaseDate  DateTime? @map("purchase_date") @db.Date
+  vendor        String    @default("")
+  invoiceNumber String    @default("") @map("invoice_number")
+  /// Unit of measure on delivery notes (kom, set...).
+  unit          String    @default("kom")
+  /// true: every piece has a serial number and moves individually.
+  /// false: only quantities are tracked (consumables, hand tool sets...).
+  serialTracked Boolean   @default(true) @map("serial_tracked")
+  /// Static catalog image; an uploaded ImageFile takes precedence.
+  imagePath     String    @default("") @map("image_path")
 
   Brand         Brand?       @relation(fields: [brandId], references: [id], onDelete: Restrict)
   brandId       String?      @map("brand_id")
@@ -292,15 +308,15 @@ model Article {
   SerialNumbers ArticleSerialNumber[]
   Transfers     Transfer[]
 
+  @@unique([brandId, modelNumber])
   @@index([categoryId])
-  @@index([brandId])
   @@index([toolGroupId])
   @@index([toolTypeId])
-  @@index([status])
   @@map("articles")
 }
 
-/// Quantity of one article at one location (replaces FE `allocations[]`).
+/// Quantity of one article at one location. For serial tracked articles it always
+/// equals the number of ArticleSerialNumber rows at that location.
 model ArticleStock {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
@@ -317,19 +333,22 @@ model ArticleStock {
   @@map("article_stock")
 }
 
-/// One serial number of an article. An article has many of them.
+/// One physical piece of a serial tracked article.
 model ArticleSerialNumber {
   id        String   @id @default(uuid())
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  serialNumber String    @map("serial_number")
-  note         String    @default("")
-  Article      Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
-  articleId    String    @map("article_id")
-  /// Where this physical piece currently is (optional).
-  Location     Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
-  locationId   String?   @map("location_id")
+  serialNumber String             @map("serial_number")
+  note         String             @default("")
+  status       SerialNumberStatus @default(AVAILABLE)
+  Article      Article            @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  articleId    String             @map("article_id")
+  /// Where this physical piece currently is.
+  Location     Location           @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  locationId   String             @map("location_id")
+
+  Transfers TransferSerialNumber[]
 
   @@unique([articleId, serialNumber])
   @@index([serialNumber])
@@ -345,22 +364,72 @@ model Transfer {
 
   /// CHECK (quantity > 0) and CHECK (from <> to) are added in the migration SQL.
   quantity       Int
-  transferDate   DateTime @map("transfer_date") @db.Date
-  note           String   @default("")
-  Article        Article  @relation(fields: [articleId], references: [id], onDelete: Restrict)
-  articleId      String   @map("article_id")
-  FromLocation   Location @relation("TransferFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
-  fromLocationId String   @map("from_location_id")
-  ToLocation     Location @relation("TransferToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
-  toLocationId   String   @map("to_location_id")
-  CreatedBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdById    String   @map("created_by_id")
+  transferDate   DateTime      @map("transfer_date") @db.Date
+  note           String        @default("")
+  Article        Article       @relation(fields: [articleId], references: [id], onDelete: Restrict)
+  articleId      String        @map("article_id")
+  FromLocation   Location      @relation("TransferFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  fromLocationId String        @map("from_location_id")
+  ToLocation     Location      @relation("TransferToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
+  toLocationId   String        @map("to_location_id")
+  CreatedBy      User          @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdById    String        @map("created_by_id")
+  /// Empty until a delivery note is issued for this transfer.
+  DeliveryNote   DeliveryNote? @relation(fields: [deliveryNoteId], references: [id], onDelete: Restrict)
+  deliveryNoteId String?       @map("delivery_note_id")
 
+  SerialNumbers TransferSerialNumber[]
+
+  @@index([deliveryNoteId])
   @@index([articleId])
   @@index([fromLocationId])
   @@index([toLocationId])
   @@index([transferDate])
   @@map("transfers")
+}
+
+/// The exact pieces moved by a transfer of a serial tracked article.
+model TransferSerialNumber {
+  Transfer       Transfer            @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  transferId     String              @map("transfer_id")
+  SerialNumber   ArticleSerialNumber @relation(fields: [serialNumberId], references: [id], onDelete: Restrict)
+  serialNumberId String              @map("serial_number_id")
+
+  @@id([transferId, serialNumberId])
+  @@index([serialNumberId])
+  @@map("transfer_serial_numbers")
+}
+
+/// Otpremnica: a document for one or more transfers with the same route.
+model DeliveryNote {
+  id        String   @id @default(uuid())
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  /// Printed as sequence/year (e.g. 142/2026); the sequence restarts every year.
+  sequence   Int
+  year       Int
+  issuedAt   DateTime @map("issued_at")
+  issuePlace String   @default("") @map("issue_place")
+  /// Warehouse keeper who issued the goods.
+  issuedBy   String   @default("") @map("issued_by")
+  /// Driver or recipient who took the goods over.
+  receivedBy String   @default("") @map("received_by")
+  note       String   @default("")
+
+  FromLocation   Location @relation("DeliveryNoteFromLocation", fields: [fromLocationId], references: [id], onDelete: Restrict)
+  fromLocationId String   @map("from_location_id")
+  ToLocation     Location @relation("DeliveryNoteToLocation", fields: [toLocationId], references: [id], onDelete: Restrict)
+  toLocationId   String   @map("to_location_id")
+  CreatedBy      User     @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdById    String   @map("created_by_id")
+
+  Transfers Transfer[]
+
+  @@unique([year, sequence])
+  @@index([fromLocationId])
+  @@index([toLocationId])
+  @@map("delivery_notes")
 }
 
 /// Template used to prefill the article form (Makita/Hilti catalog).

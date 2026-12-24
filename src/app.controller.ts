@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { Public } from './auth/decorators/isPublic.decorator';
 import { AppService } from './app.service';
 import {
   ApiAutoResponse,
@@ -16,6 +17,7 @@ export class AppController {
     type: Object,
     errorStatuses: [500],
   })
+  @Public()
   @Get('health')
   getHealth() {
     return this.appService.getHealth();
@@ -26,6 +28,7 @@ export class AppController {
     type: Object,
     errorStatuses: [500],
   })
+  @Public()
   @Get('gethealth')
   getHealthAlias() {
     return this.appService.getHealth();

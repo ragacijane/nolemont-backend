@@ -8,6 +8,9 @@
 /dist
 /node_modules
 
+# Uploaded files
+/uploads
+
 # Logs
 logs
 *.log

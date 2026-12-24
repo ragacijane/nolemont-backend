@@ -10,6 +10,7 @@ describe('UsersController', () => {
 
   const mockUsersService = {
     create: jest.fn(),
+    findAll: jest.fn(),
     filterAll: jest.fn(),
     findOne: jest.fn(),
     update: jest.fn(),
@@ -34,77 +35,85 @@ describe('UsersController', () => {
     expect(testUsersController).toBeDefined();
   });
 
-  describe('create', () => {
-    it('should properly execute the function and return a proper value', async () => {
-      const mockCreateUserDto = 'Some value' as unknown as CreateUserDto;
-      const mockReturnValue = 'mockReturnValue';
-      mockUsersService.create.mockReturnValue(mockReturnValue);
+  const id = '11111111-1111-1111-1111-111111111111';
+  const user = {
+    id,
+    name: 'Luka Test',
+    firstName: 'Luka',
+    lastName: 'Test',
+    email: 'luka@test.com',
+    status: 'ACTIVE',
+    roleId: 'role-id',
+    Role: { name: 'Magacioner' },
+    password: 'hash',
+    refreshToken: 'hash',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+  const { Role, password, refreshToken, ...safeUser } = user;
+  const response = { ...safeUser, roleName: Role.name };
 
-      const result = testUsersController.create(mockCreateUserDto);
-
-      expect(result).toBe(mockReturnValue);
-      expect(mockUsersService.create).toHaveBeenCalledWith(mockCreateUserDto);
-    });
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUsersService.findOne.mockResolvedValue(user);
   });
 
-  describe('filterAll', () => {
-    it('should properly execute the function and return a proper value', async () => {
-      const mockFilter: FilterDto = {};
-      const mockReturnValue = 'mockReturnValue';
-      mockUsersService.filterAll.mockReturnValue(mockReturnValue);
+  it('should return users without the password and refresh token', async () => {
+    mockUsersService.findAll.mockResolvedValue([user]);
 
-      const result = await testUsersController.filterAll(mockFilter);
+    const result = await testUsersController.findAll();
 
-      expect(result).toBe(mockReturnValue);
-      expect(mockUsersService.filterAll).toHaveBeenCalledWith(mockFilter);
-    });
+    expect(result).toEqual([response]);
+    expect(JSON.stringify(result)).not.toContain(password);
+    expect(JSON.stringify(result)).not.toContain(refreshToken);
   });
 
-  describe('findOne', () => {
-    it('should properly execute the function and return a proper value', async () => {
-      const mockId = '11111111-1111-1111-1111-111111111111';
-      const mockReturnValue = 'mockReturnValue';
-      mockUsersService.findOne.mockReturnValue(mockReturnValue);
+  it('should create a user', async () => {
+    const dto = { name: 'Luka' } as CreateUserDto;
+    mockUsersService.create.mockResolvedValue({ id });
 
-      expect(await testUsersController.findOne(mockId)).toEqual(
-        mockReturnValue
-      );
-      expect(mockUsersService.findOne).toHaveBeenCalledWith(mockId);
-    });
+    await expect(testUsersController.create(dto)).resolves.toEqual(response);
+    expect(mockUsersService.create).toHaveBeenCalledWith(dto);
   });
 
-  describe('update', () => {
-    it('should properly execute the function and return a proper value', async () => {
-      const mockId = '11111111-1111-1111-1111-111111111111';
-      const mockUpdateUserDto = 'Some value' as unknown as UpdateUserDto;
-      const mockReturnValue = 'mockReturnValue';
-
-      mockUsersService.update.mockReturnValue(mockReturnValue);
-
-      const result = await testUsersController.update(
-        mockId,
-        mockUpdateUserDto
-      );
-
-      expect(result).toEqual(mockReturnValue);
-
-      expect(mockUsersService.update).toHaveBeenCalledWith(
-        mockId,
-        mockUpdateUserDto
-      );
+  it('should filter users', async () => {
+    const filter: FilterDto = {};
+    mockUsersService.filterAll.mockResolvedValue({
+      data: [user],
+      totalCount: 1,
     });
+
+    await expect(testUsersController.filterAll(filter)).resolves.toEqual({
+      data: [response],
+      totalCount: 1,
+    });
+    expect(mockUsersService.filterAll).toHaveBeenCalledWith(filter);
   });
 
-  describe('remove', () => {
-    it('should properly execute the function and return a proper value', async () => {
-      const mockId = '11111111-1111-1111-1111-111111111111';
-      const mockReturnValue = 'mockReturnValue';
-      mockUsersService.remove.mockReturnValue(mockReturnValue);
+  it('should return one user', async () => {
+    await expect(testUsersController.findOne(id)).resolves.toEqual(response);
+    expect(mockUsersService.findOne).toHaveBeenCalledWith(id);
+  });
 
-      const result = testUsersController.remove(mockId);
+  it('should update a user', async () => {
+    const dto: UpdateUserDto = { name: 'Luka' } as UpdateUserDto;
 
-      expect(result).toEqual(mockReturnValue);
-      expect(mockUsersService.remove).toHaveBeenCalledWith(mockId);
-    });
+    await expect(
+      testUsersController.update(id, dto, 'current-user')
+    ).resolves.toEqual(response);
+    expect(mockUsersService.update).toHaveBeenCalledWith(
+      id,
+      dto,
+      'current-user'
+    );
+  });
+
+  it('should remove a user', async () => {
+    mockUsersService.remove.mockResolvedValue(user);
+
+    await expect(
+      testUsersController.remove(id, 'current-user')
+    ).resolves.toEqual(response);
+    expect(mockUsersService.remove).toHaveBeenCalledWith(id, 'current-user');
   });
 });

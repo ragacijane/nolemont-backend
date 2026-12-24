@@ -48,7 +48,7 @@ describe('RolesService', () => {
 
       await expect(testRolesService.create(dto)).rejects.toThrow(
         new HttpException(
-          `Role with name: ${roleName} already exists.`,
+          `Uloga ${roleName} već postoji.`,
           HttpStatus.PRECONDITION_FAILED
         )
       );
@@ -92,10 +92,7 @@ describe('RolesService', () => {
       mockRepository.getRole.mockResolvedValueOnce(undefined);
       const roleId = '11111111-1111-1111-1111-111111111111';
       await expect(testRolesService.findOne(roleId)).rejects.toThrow(
-        new HttpException(
-          `Role with id: ${roleId} doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new HttpException('Uloga ne postoji.', HttpStatus.NOT_FOUND)
       );
     });
 
@@ -172,10 +169,7 @@ describe('RolesService', () => {
       const roleId = '11111111-1111-1111-1111-111111111111';
 
       await expect(testRolesService.update(roleId, dto)).rejects.toThrow(
-        new HttpException(
-          `Role with id: ${roleId} doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new HttpException('Uloga ne postoji.', HttpStatus.NOT_FOUND)
       );
     });
 
@@ -211,10 +205,7 @@ describe('RolesService', () => {
       mockRepository.getRoles.mockResolvedValueOnce([]);
       const roleId = '11111111-1111-1111-1111-111111111111';
       await expect(testRolesService.remove(roleId)).rejects.toThrow(
-        new HttpException(
-          `Role with id: ${roleId} doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new HttpException('Uloga ne postoji.', HttpStatus.NOT_FOUND)
       );
     });
 

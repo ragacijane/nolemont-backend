@@ -80,6 +80,30 @@ export class LocationsController {
     return this.locationsService.update(id, updateLocationDto);
   }
 
+  @SetPermissions([PermissionEnum.PERM_LOCATION_UPDATE])
+  @ApiOperationSummary(
+    'Close construction site',
+    'Requires one of: PERM_LOCATION_UPDATE, PERM_LOCATION_ALL, PERM_ALL. Returns 409 while the site has tools or transfers without a delivery note, and for the central warehouse.'
+  )
+  @ApiAutoResponse({ type: LocationResponseDto })
+  @ApiUuidParam('id', 'Location UUID.')
+  @Post(':id/close')
+  close(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.locationsService.close(id);
+  }
+
+  @SetPermissions([PermissionEnum.PERM_LOCATION_UPDATE])
+  @ApiOperationSummary(
+    'Reopen construction site',
+    'Requires one of: PERM_LOCATION_UPDATE, PERM_LOCATION_ALL, PERM_ALL.'
+  )
+  @ApiAutoResponse({ type: LocationResponseDto })
+  @ApiUuidParam('id', 'Location UUID.')
+  @Post(':id/reopen')
+  reopen(@Param('id', new ParseUUIDPipe()) id: string) {
+    return this.locationsService.reopen(id);
+  }
+
   @SetPermissions([PermissionEnum.PERM_LOCATION_DELETE])
   @ApiOperationSummary(
     'Delete location',

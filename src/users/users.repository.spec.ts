@@ -189,9 +189,10 @@ describe('UsersRepository', () => {
       expect(userFilterProcessor.generateQuery).toHaveBeenCalledWith(
         mockFilter
       );
-      expect(prismaService.user.findMany).toHaveBeenCalledWith(
-        mockGeneratedQuery
-      );
+      expect(prismaService.user.findMany).toHaveBeenCalledWith({
+        ...mockGeneratedQuery,
+        include: { Role: true },
+      });
     });
   });
 

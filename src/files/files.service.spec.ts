@@ -115,10 +115,7 @@ describe('FilesService', () => {
       mockRepository.getFileById.mockResolvedValueOnce(null);
 
       await expect(testFileService.getFile('non-existing-id')).rejects.toThrow(
-        new HttpException(
-          `File with id: non-existing-id doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new HttpException('Fajl ne postoji.', HttpStatus.NOT_FOUND)
       );
     });
   });
@@ -142,10 +139,7 @@ describe('FilesService', () => {
       mockRepository.getFileById.mockResolvedValueOnce(null);
 
       await expect(testFileService.deleteFile(fileId)).rejects.toThrow(
-        new HttpException(
-          `File with id: ${fileId} doesn't exist.`,
-          HttpStatus.NOT_FOUND
-        )
+        new HttpException('Fajl ne postoji.', HttpStatus.NOT_FOUND)
       );
 
       expect(mockRepository.getFileById).toHaveBeenCalledWith(fileId);

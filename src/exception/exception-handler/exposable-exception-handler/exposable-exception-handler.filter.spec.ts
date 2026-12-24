@@ -77,7 +77,7 @@ describe('ExposableExceptionHandlerFilter', () => {
       );
       (normalizeHttpException as jest.Mock).mockReturnValueOnce({
         statusCode: mockStatusCode,
-        message: 'Internal Server Error.',
+        message: 'Greška na serveru. Pokušajte ponovo.',
         errors: [mockExceptionMessage],
       });
 
@@ -106,7 +106,7 @@ describe('ExposableExceptionHandlerFilter', () => {
       expect(mockResJson).toHaveBeenCalledTimes(1);
       expect(mockResJson).toHaveBeenCalledWith({
         statusCode: mockStatusCode,
-        message: 'Internal Server Error.',
+        message: 'Greška na serveru. Pokušajte ponovo.',
         errors: [mockExceptionMessage],
       });
     });

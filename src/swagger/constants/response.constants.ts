@@ -3,14 +3,17 @@ import { ErrorResponseDto } from 'src/dto/error-response.dto';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { translate } from 'src/i18n/i18n.util';
 
+/** The API documentation stays in English. */
+const t = (key: string) => translate(key, {}, 'en');
+
 export const RESPONSE_DESCRIPTIONS = {
-  ok: translate(I18N_KEYS.common.response.ok),
-  created: translate(I18N_KEYS.common.response.created),
-  badRequest: translate(I18N_KEYS.errors.http.bad_request),
-  unauthorized: translate(I18N_KEYS.errors.http.unauthorized),
-  forbidden: translate(I18N_KEYS.errors.http.forbidden),
-  notFound: translate(I18N_KEYS.errors.http.not_found),
-  internalServerError: translate(I18N_KEYS.errors.http.internal_server_error),
+  ok: t(I18N_KEYS.common.response.ok),
+  created: t(I18N_KEYS.common.response.created),
+  badRequest: t(I18N_KEYS.errors.http.bad_request),
+  unauthorized: t(I18N_KEYS.errors.http.unauthorized),
+  forbidden: t(I18N_KEYS.errors.http.forbidden),
+  notFound: t(I18N_KEYS.errors.http.not_found),
+  internalServerError: t(I18N_KEYS.errors.http.internal_server_error),
 } as const;
 
 export const ERROR_RESPONSE_EXAMPLES: Record<
@@ -22,7 +25,7 @@ export const ERROR_RESPONSE_EXAMPLES: Record<
     value: {
       statusCode: HttpStatus.BAD_REQUEST,
       message: RESPONSE_DESCRIPTIONS.badRequest,
-      errors: [translate(I18N_KEYS.errors.validation.failed)],
+      errors: [t(I18N_KEYS.errors.validation.failed)],
     },
   },
   [HttpStatus.UNAUTHORIZED]: {
@@ -30,7 +33,7 @@ export const ERROR_RESPONSE_EXAMPLES: Record<
     value: {
       statusCode: HttpStatus.UNAUTHORIZED,
       message: RESPONSE_DESCRIPTIONS.unauthorized,
-      errors: [translate(I18N_KEYS.errors.auth.credentials_missing)],
+      errors: [t(I18N_KEYS.errors.auth.credentials_missing)],
     },
   },
   [HttpStatus.FORBIDDEN]: {
@@ -38,7 +41,7 @@ export const ERROR_RESPONSE_EXAMPLES: Record<
     value: {
       statusCode: HttpStatus.FORBIDDEN,
       message: RESPONSE_DESCRIPTIONS.forbidden,
-      errors: [translate(I18N_KEYS.errors.auth.forbidden_resource)],
+      errors: [t(I18N_KEYS.errors.auth.forbidden_resource)],
     },
   },
   [HttpStatus.NOT_FOUND]: {
@@ -46,7 +49,7 @@ export const ERROR_RESPONSE_EXAMPLES: Record<
     value: {
       statusCode: HttpStatus.NOT_FOUND,
       message: RESPONSE_DESCRIPTIONS.notFound,
-      errors: [translate(I18N_KEYS.errors.http.not_found)],
+      errors: [t(I18N_KEYS.errors.http.not_found)],
     },
   },
   [HttpStatus.INTERNAL_SERVER_ERROR]: {
@@ -54,7 +57,7 @@ export const ERROR_RESPONSE_EXAMPLES: Record<
     value: {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: RESPONSE_DESCRIPTIONS.internalServerError,
-      errors: [translate(I18N_KEYS.errors.server.unexpected)],
+      errors: [t(I18N_KEYS.errors.server.unexpected)],
     },
   },
 };

@@ -55,12 +55,19 @@ export class UsersRepository extends BaseRepository {
     return tx.user.findMany(params);
   }
 
+  async getUsersWithRole(tx: PrismaServiceTransaction = this.prisma) {
+    return tx.user.findMany({
+      include: { Role: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   async filterUsers(
     filter: FilterDto,
     tx: PrismaServiceTransaction = this.prisma
   ): Promise<User[]> {
     const query = this.filterProcessor.generateQuery(filter);
-    return tx.user.findMany(query);
+    return tx.user.findMany({ ...query, include: { Role: true } });
   }
 
   async countUsers(

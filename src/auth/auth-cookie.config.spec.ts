@@ -10,6 +10,11 @@ describe('auth cookie config', () => {
   const originalNodeEnv = process.env.NODE_ENV;
   const originalAppEnvironment = process.env.APP_ENVIRONMENT;
   const originalCookieDomain = process.env.COOKIE_DOMAIN;
+  const originalCookieSecure = process.env.COOKIE_SECURE;
+
+  beforeEach(() => {
+    delete process.env.COOKIE_SECURE;
+  });
 
   afterEach(() => {
     if (originalNodeEnv === undefined) {
@@ -28,6 +33,12 @@ describe('auth cookie config', () => {
       delete process.env.COOKIE_DOMAIN;
     } else {
       process.env.COOKIE_DOMAIN = originalCookieDomain;
+    }
+
+    if (originalCookieSecure === undefined) {
+      delete process.env.COOKIE_SECURE;
+    } else {
+      process.env.COOKIE_SECURE = originalCookieSecure;
     }
   });
 
@@ -78,6 +89,16 @@ describe('auth cookie config', () => {
       secure: false,
       expires: new Date(0),
     });
+  });
+
+  it('should let COOKIE_SECURE override the environment', () => {
+    process.env.NODE_ENV = 'production';
+    process.env.COOKIE_SECURE = 'false';
+    expect(getAccessTokenCookieOptions().secure).toBe(false);
+
+    process.env.NODE_ENV = 'development';
+    process.env.COOKIE_SECURE = 'true';
+    expect(getAccessTokenCookieOptions().secure).toBe(true);
   });
 
   it('should treat APP_ENVIRONMENT=production as secure', () => {

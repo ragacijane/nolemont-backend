@@ -1,0 +1,20 @@
+[
+  {
+    "email": "admin@nolemont.rs",
+    "firstName": "Nolemont",
+    "lastName": "Admin",
+    "role": "Administrator"
+  },
+  {
+    "email": "marko@nolemont.rs",
+    "firstName": "Marko",
+    "lastName": "Marković",
+    "role": "Magacioner"
+  },
+  {
+    "email": "jovana@nolemont.rs",
+    "firstName": "Jovana",
+    "lastName": "Jovanović",
+    "role": "Menadžer"
+  }
+]

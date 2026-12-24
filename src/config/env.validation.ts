@@ -119,6 +119,8 @@ export function validateEnv(config: EnvMap) {
     EnvironmentVariableKey.LOG_DESTINATION
   );
 
+  validateBooleanString(config, EnvironmentVariableKey.COOKIE_SECURE, errors);
+
   if (fileStorage === 'local') {
     requireEnv(config, EnvironmentVariableKey.FILE_STORAGE_PATH, errors);
   }

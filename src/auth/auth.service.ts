@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+import { RecordStatus } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { I18N_KEYS } from 'src/i18n/i18n.keys';
 import { I18nService } from 'src/i18n/i18n.service';
@@ -28,7 +29,7 @@ export class AuthService {
       ? await argon2.verify(user.password, data.password)
       : false;
 
-    if (!user || !passwordValid) {
+    if (!user || !passwordValid || user.status === RecordStatus.INACTIVE) {
       throw new UnauthorizedException(
         this.i18nService.t(I18N_KEYS.errors.auth.invalid_credentials)
       );

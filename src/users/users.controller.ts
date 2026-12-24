@@ -13,6 +13,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { PermissionEnum } from '@prisma/client';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { SetPermissions } from 'src/auth/decorators/permissions.decorator';
+import { CurrentUserId } from 'src/auth/decorators/user-id.decorator';
 import { FilterDto } from 'src/dto/filter.dto';
 import { ApiUuidParam } from 'src/swagger/decorators/api-uuid-param.decorator';
 import {
@@ -21,6 +22,11 @@ import {
 } from 'src/swagger/decorators/response.decorators';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import {
+  UserFilterResponseDto,
+  UserResponseDto,
+} from './dto/user-response.dto';
+import { toUserResponse } from './users.mapper';
 import { UsersService } from './users.service';
 
 @SetPermissions([PermissionEnum.PERM_USER_ALL, PermissionEnum.PERM_ALL])
@@ -36,10 +42,23 @@ export class UsersController {
     'Create user',
     'Requires one of: PERM_USER_CREATE, PERM_USER_ALL, PERM_ALL.'
   )
-  @ApiAutoResponse()
+  @ApiAutoResponse({ type: UserResponseDto })
   @Post()
-  create(@Body() createUserDto: CreateUserDto) {
-    return this.usersService.create(createUserDto);
+  async create(@Body() createUserDto: CreateUserDto) {
+    const { id } = await this.usersService.create(createUserDto);
+
+    return this.findOne(id);
+  }
+
+  @SetPermissions([PermissionEnum.PERM_USER_READ])
+  @ApiOperationSummary(
+    'List users',
+    'Requires one of: PERM_USER_READ, PERM_USER_ALL, PERM_ALL.'
+  )
+  @ApiAutoResponse({ type: UserResponseDto, isArray: true })
+  @Get()
+  async findAll() {
+    return (await this.usersService.findAll()).map(toUserResponse);
   }
 
   @SetPermissions([PermissionEnum.PERM_USER_READ])
@@ -47,10 +66,12 @@ export class UsersController {
     'Filter users',
     'Requires one of: PERM_USER_READ, PERM_USER_ALL, PERM_ALL.'
   )
-  @ApiAutoResponse()
+  @ApiAutoResponse({ type: UserFilterResponseDto })
   @Post('filter')
-  filterAll(@Body() filter: FilterDto) {
-    return this.usersService.filterAll(filter);
+  async filterAll(@Body() filter: FilterDto) {
+    const { data, totalCount } = await this.usersService.filterAll(filter);
+
+    return { data: data.map(toUserResponse), totalCount };
   }
 
   @SetPermissions([PermissionEnum.PERM_USER_READ])
@@ -58,11 +79,11 @@ export class UsersController {
     'Get user by id',
     'Requires one of: PERM_USER_READ, PERM_USER_ALL, PERM_ALL.'
   )
-  @ApiAutoResponse()
+  @ApiAutoResponse({ type: UserResponseDto })
   @ApiUuidParam('id', 'User UUID.')
   @Get(':id')
-  findOne(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.usersService.findOne(id);
+  async findOne(@Param('id', new ParseUUIDPipe()) id: string) {
+    return toUserResponse(await this.usersService.findOne(id));
   }
 
   @SetPermissions([PermissionEnum.PERM_USER_UPDATE])
@@ -70,14 +91,17 @@ export class UsersController {
     'Update user',
     'Requires one of: PERM_USER_UPDATE, PERM_USER_ALL, PERM_ALL.'
   )
-  @ApiAutoResponse()
+  @ApiAutoResponse({ type: UserResponseDto })
   @ApiUuidParam('id', 'User UUID.')
   @Patch(':id')
-  update(
+  async update(
     @Param('id', new ParseUUIDPipe()) id: string,
-    @Body() updateUserDto: UpdateUserDto
+    @Body() updateUserDto: UpdateUserDto,
+    @CurrentUserId() currentUserId?: string
   ) {
-    return this.usersService.update(id, updateUserDto);
+    await this.usersService.update(id, updateUserDto, currentUserId);
+
+    return this.findOne(id);
   }
 
   @SetPermissions([PermissionEnum.PERM_USER_DELETE])
@@ -85,10 +109,13 @@ export class UsersController {
     'Delete user',
     'Requires one of: PERM_USER_DELETE, PERM_USER_ALL, PERM_ALL.'
   )
-  @ApiAutoResponse()
+  @ApiAutoResponse({ type: UserResponseDto })
   @ApiUuidParam('id', 'User UUID.')
   @Delete(':id')
-  remove(@Param('id', new ParseUUIDPipe()) id: string) {
-    return this.usersService.remove(id);
+  async remove(
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @CurrentUserId() currentUserId?: string
+  ) {
+    return toUserResponse(await this.usersService.remove(id, currentUserId));
   }
 }

@@ -125,7 +125,7 @@ describe('AuthController', () => {
       await expect(
         testAuthController.refreshTokens(undefined, undefined, response as any)
       ).rejects.toThrow(
-        new UnauthorizedException('Missing refresh token or user ID.')
+        new UnauthorizedException('Prijava je istekla. Prijavite se ponovo.')
       );
     });
   });

@@ -1,17 +1,22 @@
 import { enTranslations } from './translations/en';
+import { srTranslations } from './translations/sr';
 
 export type TranslationArguments = Record<string, unknown>;
 
 const translationsByLocale = {
   en: enTranslations,
+  sr: srTranslations,
 } as const;
 
 export type SupportedLocale = keyof typeof translationsByLocale;
 
+/** Users only see Serbian for now. */
+export const DEFAULT_LOCALE: SupportedLocale = 'sr';
+
 export function translate(
   key: string,
   args: TranslationArguments = {},
-  locale: SupportedLocale = 'en'
+  locale: SupportedLocale = DEFAULT_LOCALE
 ): string {
   const template = getTranslationValue(translationsByLocale[locale], key);
 

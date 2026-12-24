@@ -1,0 +1,623 @@
+{
+  "brands": [
+    { "id": "tmp-brand-yevolt", "code": "YEVOLT", "name": "Yevolt" },
+    { "id": "tmp-brand-wurth", "code": "WURTH", "name": "Würth" },
+    { "id": "tmp-brand-ruko", "code": "RUKO", "name": "Ruko" },
+    { "id": "tmp-brand-irimo", "code": "IRIMO", "name": "Irimo" },
+    { "id": "tmp-brand-hogert", "code": "HOGERT", "name": "Högert" }
+  ],
+  "categories": [
+    { "id": "tmp-cat-bits", "code": "BUR", "name": "Burgije i krune" },
+    {
+      "id": "tmp-cat-consumables",
+      "code": "POT",
+      "name": "Potrošni materijal"
+    },
+    { "id": "tmp-cat-batteries", "code": "BAT", "name": "Baterije i punjači" }
+  ],
+  "articles": [
+    {
+      "code": "TMP-001",
+      "name": "Aku ugaona brusilica Makita DGA452",
+      "brandId": "brand-makita",
+      "modelNumber": "DGA452",
+      "categoryId": "cat-power",
+      "purchaseDate": "2025-04-11",
+      "vendor": "Vila Company",
+      "invoiceNumber": "846/25",
+      "serialNumbers": [
+        "2038268",
+        "2038267",
+        "2038249",
+        "2038269",
+        "2038270",
+        "2095340Y",
+        "2095336Y",
+        "1974536",
+        "1974562",
+        "1974537"
+      ]
+    },
+    {
+      "code": "TMP-002",
+      "name": "Aku ugaona brusilica Makita DGA4527",
+      "brandId": "brand-makita",
+      "modelNumber": "DGA4527",
+      "categoryId": "cat-power",
+      "toolGroupId": "grinding-polishing",
+      "toolTypeId": "angle-grinder",
+      "powerSourceId": "battery",
+      "serialNumbers": ["1893632Y", "1963831", "1963601", "1963835"]
+    },
+    {
+      "code": "TMP-003",
+      "name": "Aku šrafilica Makita DDF482",
+      "brandId": "brand-makita",
+      "modelNumber": "DDF482",
+      "categoryId": "cat-power",
+      "serialNumbers": ["1694531"]
+    },
+    {
+      "code": "TMP-004",
+      "name": "Aku odvijač-šrafilica Makita",
+      "brandId": "brand-makita",
+      "categoryId": "cat-power",
+      "toolGroupId": "drilling-fastening",
+      "toolTypeId": "screwdriver",
+      "powerSourceId": "battery",
+      "purchaseDate": "2025-07-30",
+      "vendor": "Vila Company",
+      "invoiceNumber": "1035/25",
+      "serialNumbers": ["2099306R", "2099637R", "2099368R"]
+    },
+    {
+      "code": "TMP-005",
+      "name": "Aku udarni zavrtač 1/2\" Makita DTW301",
+      "brandId": "brand-makita",
+      "modelNumber": "DTW301",
+      "categoryId": "cat-power",
+      "purchaseDate": "2025-04-28",
+      "vendor": "Vila Company",
+      "invoiceNumber": "869/25",
+      "serialNumbers": ["50422G"]
+    },
+    {
+      "code": "TMP-006",
+      "name": "Aku udarni odvijač 18V Makita 458",
+      "brandId": "brand-makita",
+      "modelNumber": "458",
+      "categoryId": "cat-power",
+      "toolGroupId": "drilling-fastening",
+      "toolTypeId": "impact-driver",
+      "impactTypeId": "impact",
+      "powerSourceId": "battery",
+      "serialNumbers": ["2221669Y", "2216837", "2216838", "851S5"]
+    },
+    {
+      "code": "TMP-007",
+      "name": "Aku udarni odvijač 18V solo Makita",
+      "brandId": "brand-makita",
+      "categoryId": "cat-power",
+      "toolGroupId": "drilling-fastening",
+      "toolTypeId": "impact-driver",
+      "impactTypeId": "impact",
+      "powerSourceId": "battery",
+      "serialNumbers": ["2284928", "2284925"]
+    },
+    {
+      "code": "TMP-008",
+      "name": "Sabljasta testera Makita",
+      "brandId": "brand-makita",
+      "categoryId": "cat-power",
+      "toolGroupId": "sawing-cutting",
+      "toolTypeId": "reciprocating-saw",
+      "powerSourceId": "battery",
+      "serialNumbers": ["DJR 1867"]
+    },
+    {
+      "code": "TMP-009",
+      "name": "Pneumatski čekić bušilica SDS Max Bosch GBH 5-40 DCE",
+      "brandId": "brand-bosch",
+      "modelNumber": "GBH 5-40 DCE",
+      "categoryId": "cat-power",
+      "toolGroupId": "hammer-demolition",
+      "toolTypeId": "sds-max-hammer",
+      "impactTypeId": "hammer",
+      "powerSourceId": "corded",
+      "purchaseDate": "2025-02-10",
+      "vendor": "Vila Company",
+      "invoiceNumber": "755/25",
+      "serialNumbers": ["431002706", "521000973"]
+    },
+    {
+      "code": "TMP-010",
+      "name": "Hilti pištolj BX3 u koferu, dve baterije i punjač",
+      "brandId": "brand-hilti",
+      "modelNumber": "BX3",
+      "categoryId": "cat-power",
+      "toolGroupId": "drilling-fastening",
+      "toolTypeId": "direct-fastening-tool",
+      "powerSourceId": "battery",
+      "purchaseDate": "2025-02-21",
+      "vendor": "Hilti",
+      "invoiceNumber": "RS-129491",
+      "serialNumbers": ["2248655"]
+    },
+    {
+      "code": "TMP-011",
+      "name": "Hilti presa NUN 54",
+      "brandId": "brand-hilti",
+      "categoryId": "cat-power",
+      "toolTypeId": "cable-crimper",
+      "powerSourceId": "battery",
+      "serialNumbers": ["NUN 54-1"]
+    },
+    {
+      "code": "TMP-012",
+      "name": "Fen Würth",
+      "brandId": "tmp-brand-wurth",
+      "categoryId": "cat-power",
+      "toolTypeId": "heat-gun",
+      "powerSourceId": "corded",
+      "serialNumbers": ["HLG2000P"]
+    },
+    {
+      "code": "TMP-013",
+      "name": "Ručna presa za otvaranje rupa u limu PG 11-PG 48",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-01-23",
+      "vendor": "Mixal",
+      "invoiceNumber": "ponuda 174/25",
+      "serialNumbers": ["YLT 00040"]
+    },
+    {
+      "code": "TMP-014",
+      "name": "Laser Yevolt YVGLL4XS12E",
+      "brandId": "tmp-brand-yevolt",
+      "modelNumber": "YVGLL4XS12E",
+      "categoryId": "cat-measuring",
+      "purchaseDate": "2025-02-07",
+      "vendor": "Internet",
+      "serialNumbers": ["2309100000397"]
+    },
+    {
+      "code": "TMP-015",
+      "name": "Laser Yevolt YVGLL4XS12",
+      "brandId": "tmp-brand-yevolt",
+      "modelNumber": "YVGLL4XS12",
+      "categoryId": "cat-measuring",
+      "purchaseDate": "2025-02-14",
+      "vendor": "Internet",
+      "serialNumbers": ["2310050000258"]
+    },
+    {
+      "code": "TMP-016",
+      "name": "Laser Yevolt",
+      "brandId": "tmp-brand-yevolt",
+      "categoryId": "cat-measuring",
+      "purchaseDate": "2025-05-06",
+      "vendor": "Internet",
+      "serialNumbers": ["2406010000431", "2408010000505"]
+    },
+    {
+      "code": "TMP-017",
+      "name": "Laser za nivelaciju 3D",
+      "categoryId": "cat-measuring",
+      "purchaseDate": "2025-10-13",
+      "vendor": "Ananas",
+      "quantity": 1
+    },
+    {
+      "code": "TMP-018",
+      "name": "Libela alu 40 cm",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-01-16",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-20-0/25",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-019",
+      "name": "Libela alu 80 cm",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-01-16",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-20-0/25",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-020",
+      "name": "Libela alu 200 cm",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-03-10",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-198-0/25",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-021",
+      "name": "Klešta sečice 180 mm",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-02-12",
+      "vendor": "Entuzijast",
+      "invoiceNumber": "0148/25",
+      "quantity": 4
+    },
+    {
+      "code": "TMP-022",
+      "name": "Klešta kombinovana VDE",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-10-08",
+      "vendor": "Mixal",
+      "invoiceNumber": "OVP-2430",
+      "quantity": 10
+    },
+    {
+      "code": "TMP-023",
+      "name": "Klešta za skidanje izolacije",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-05-23",
+      "vendor": "Mixal",
+      "invoiceNumber": "OVP-1218/1404",
+      "quantity": 10
+    },
+    {
+      "code": "TMP-024",
+      "name": "Metar Stanley 5 m",
+      "brandId": "brand-stanley",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-02-26",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-148-0/25",
+      "quantity": 40
+    },
+    {
+      "code": "TMP-025",
+      "name": "Macola 1 kg",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-03-19",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-238-0/25",
+      "quantity": 9
+    },
+    {
+      "code": "TMP-026",
+      "name": "Ključ viljuškasto-okasti 13",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-03-27",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-273-0/25",
+      "quantity": 10
+    },
+    {
+      "code": "TMP-027",
+      "name": "Ključ viljuškasto-okasti 17 mm Irimo",
+      "brandId": "tmp-brand-irimo",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-08-18",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-708-0/25",
+      "quantity": 10
+    },
+    {
+      "code": "TMP-028",
+      "name": "Moment ključ 1/2\" 110 Nm",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-06-05",
+      "vendor": "Stridon",
+      "invoiceNumber": "OTPVP-8583",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-029",
+      "name": "Odvijač VDE set 5/1 Bahco",
+      "brandId": "brand-bahco",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-10-03",
+      "vendor": "Vila Company",
+      "invoiceNumber": "1155/25",
+      "unit": "set",
+      "quantity": 7
+    },
+    {
+      "code": "TMP-030",
+      "name": "Högert HT1W706",
+      "brandId": "tmp-brand-hogert",
+      "modelNumber": "HT1W706",
+      "categoryId": "cat-hand",
+      "purchaseDate": "2025-01-16",
+      "vendor": "Internet",
+      "serialNumbers": ["2402401638"]
+    },
+    {
+      "code": "TMP-031",
+      "name": "Zaštitni šlem KB-660",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-02-18",
+      "vendor": "Vebix",
+      "invoiceNumber": "RN-113/2025",
+      "quantity": 50
+    },
+    {
+      "code": "TMP-032",
+      "name": "Rukavice",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-03-21",
+      "vendor": "Vebix",
+      "invoiceNumber": "RN-249/2025",
+      "unit": "par",
+      "quantity": 240
+    },
+    {
+      "code": "TMP-033",
+      "name": "Opasač KP-30 XL za rad na visini",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-04-17",
+      "vendor": "Novatex",
+      "invoiceNumber": "2025-923",
+      "quantity": 15
+    },
+    {
+      "code": "TMP-034",
+      "name": "Zaštitne naočare B507P protiv magljenja",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-09-04",
+      "vendor": "Vebix",
+      "invoiceNumber": "RN-767/2025",
+      "quantity": 36
+    },
+    {
+      "code": "TMP-035",
+      "name": "Sigurnosni prsluk neon žuti",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-10-06",
+      "vendor": "Vebix",
+      "invoiceNumber": "862",
+      "quantity": 20
+    },
+    {
+      "code": "TMP-036",
+      "name": "Profesionalne dvokrake merdevine",
+      "categoryId": "cat-safety",
+      "purchaseDate": "2025-03-31",
+      "vendor": "Kedar",
+      "invoiceNumber": "22-2025",
+      "quantity": 5
+    },
+    {
+      "code": "TMP-037",
+      "name": "Burgija HSS 6 Ruko",
+      "brandId": "tmp-brand-ruko",
+      "categoryId": "tmp-cat-bits",
+      "purchaseDate": "2025-02-26",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-148-0/25",
+      "quantity": 60
+    },
+    {
+      "code": "TMP-038",
+      "name": "Burgija HSS 8 Ruko",
+      "brandId": "tmp-brand-ruko",
+      "categoryId": "tmp-cat-bits",
+      "purchaseDate": "2025-02-26",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-148-0/25",
+      "quantity": 43
+    },
+    {
+      "code": "TMP-039",
+      "name": "Burgija stepenasta 6-35 mm",
+      "categoryId": "tmp-cat-bits",
+      "purchaseDate": "2025-02-07",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-92-0/25",
+      "quantity": 11
+    },
+    {
+      "code": "TMP-040",
+      "name": "Burgija SDS Plus 12/260",
+      "categoryId": "tmp-cat-bits",
+      "purchaseDate": "2025-02-13",
+      "vendor": "Vila Company",
+      "invoiceNumber": "768/25",
+      "quantity": 5
+    },
+    {
+      "code": "TMP-041",
+      "name": "Udarna burgija Hilti TE-CX 6/12 MP32",
+      "brandId": "brand-hilti",
+      "categoryId": "tmp-cat-bits",
+      "purchaseDate": "2025-10-13",
+      "vendor": "Hilti",
+      "invoiceNumber": "RS-130012/137715",
+      "unit": "pak",
+      "quantity": 6
+    },
+    {
+      "code": "TMP-042",
+      "name": "Skalpel 18 mm, metalna vođica",
+      "categoryId": "tmp-cat-consumables",
+      "purchaseDate": "2025-02-26",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-148-0/25",
+      "quantity": 72
+    },
+    {
+      "code": "TMP-043",
+      "name": "Olovka stolarska",
+      "categoryId": "tmp-cat-consumables",
+      "purchaseDate": "2025-04-23",
+      "vendor": "Entuzijast",
+      "invoiceNumber": "0457/25",
+      "quantity": 432
+    },
+    {
+      "code": "TMP-044",
+      "name": "Rezna ploča XT 77 115x1,0x22,23",
+      "categoryId": "tmp-cat-consumables",
+      "purchaseDate": "2025-05-08",
+      "vendor": "Blink",
+      "invoiceNumber": "V1_000500-2025",
+      "quantity": 400
+    },
+    {
+      "code": "TMP-045",
+      "name": "Gumeni kabl GG/J 3x2,5",
+      "categoryId": "tmp-cat-consumables",
+      "purchaseDate": "2025-10-06",
+      "vendor": "Elektronapon",
+      "invoiceNumber": "IR-18923/2025",
+      "unit": "m",
+      "quantity": 100
+    },
+    {
+      "code": "TMP-046",
+      "name": "Reflektor LED 50W",
+      "categoryId": "tmp-cat-consumables",
+      "purchaseDate": "2025-10-06",
+      "vendor": "Sterus",
+      "invoiceNumber": "FA-881-0/25",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-047",
+      "name": "Baterija Hilti B22-85 Li-ion",
+      "brandId": "brand-hilti",
+      "modelNumber": "B22-85",
+      "categoryId": "tmp-cat-batteries",
+      "purchaseDate": "2025-02-21",
+      "vendor": "Hilti",
+      "invoiceNumber": "RS-129491",
+      "quantity": 2
+    },
+    {
+      "code": "TMP-048",
+      "name": "Punjač Hilti C 6-22 230V",
+      "brandId": "brand-hilti",
+      "modelNumber": "C 6-22",
+      "categoryId": "tmp-cat-batteries",
+      "purchaseDate": "2025-02-21",
+      "vendor": "Hilti",
+      "quantity": 1
+    },
+    {
+      "code": "TMP-049",
+      "name": "Baterija 18V 5Ah",
+      "categoryId": "tmp-cat-batteries",
+      "purchaseDate": "2025-08-18",
+      "vendor": "Vila Company",
+      "invoiceNumber": "1069/25",
+      "quantity": 10
+    }
+  ],
+  "closedLocation": {
+    "code": "TMP-ZATVORENO",
+    "name": "Probno zatvoreno gradilište",
+    "openedAt": "2026-10-01",
+    "closedAt": "2026-12-04T15:00:00.000Z"
+  },
+  "deliveries": [
+    {
+      "from": "CM",
+      "to": "TMP-ZATVORENO",
+      "date": "2026-11-02",
+      "deliveryNote": {
+        "issuedAt": "2026-11-02T07:30:00.000Z",
+        "issuedBy": "Marko Marković",
+        "receivedBy": "Probni vozač"
+      },
+      "items": [
+        { "code": "TMP-009", "serialNumbers": ["521000973"] },
+        { "code": "TMP-031", "quantity": 10 },
+        { "code": "TMP-036", "quantity": 1 }
+      ]
+    },
+    {
+      "from": "CM",
+      "to": "EL-AS-2000-BAMBI",
+      "date": "2026-11-10",
+      "deliveryNote": {
+        "issuedAt": "2026-11-10T08:00:00.000Z",
+        "issuedBy": "Marko Marković",
+        "receivedBy": "Probni vozač"
+      },
+      "items": [
+        {
+          "code": "TMP-001",
+          "serialNumbers": ["2038268", "2038267", "2038249"]
+        },
+        { "code": "TMP-006", "serialNumbers": ["2221669Y", "2216837"] },
+        { "code": "TMP-014", "serialNumbers": ["2309100000397"] },
+        { "code": "TMP-024", "quantity": 10 },
+        { "code": "TMP-032", "quantity": 60 }
+      ]
+    },
+    {
+      "from": "CM",
+      "to": "TI-AIR-SERBIA",
+      "date": "2026-11-18",
+      "deliveryNote": {
+        "issuedAt": "2026-11-18T07:15:00.000Z",
+        "issuedBy": "Marko Marković",
+        "receivedBy": "Probni primalac"
+      },
+      "items": [
+        { "code": "TMP-002", "serialNumbers": ["1893632Y", "1963831"] },
+        { "code": "TMP-009", "serialNumbers": ["431002706"] },
+        { "code": "TMP-033", "quantity": 6 },
+        { "code": "TMP-037", "quantity": 20 }
+      ]
+    },
+    {
+      "from": "TMP-ZATVORENO",
+      "to": "CM",
+      "date": "2026-12-03",
+      "deliveryNote": {
+        "issuedAt": "2026-12-03T14:00:00.000Z",
+        "issuedBy": "Marko Marković",
+        "receivedBy": "Probni vozač",
+        "note": "Povrat alata po završetku radova"
+      },
+      "items": [
+        { "code": "TMP-009", "serialNumbers": ["521000973"] },
+        { "code": "TMP-031", "quantity": 10 },
+        { "code": "TMP-036", "quantity": 1 }
+      ]
+    },
+    {
+      "from": "CM",
+      "to": "TI-HEMOFARM-VRSAC",
+      "date": "2026-12-09",
+      "deliveryNote": {
+        "issuedAt": "2026-12-09T06:45:00.000Z",
+        "issuedBy": "Marko Marković",
+        "receivedBy": "Probni vozač"
+      },
+      "items": [
+        { "code": "TMP-004", "serialNumbers": ["2099306R", "2099637R"] },
+        { "code": "TMP-016", "serialNumbers": ["2406010000431"] },
+        { "code": "TMP-031", "quantity": 12 },
+        { "code": "TMP-044", "quantity": 100 }
+      ]
+    },
+    {
+      "from": "EL-AS-2000-BAMBI",
+      "to": "TI-AIR-SERBIA",
+      "date": "2026-12-17",
+      "items": [{ "code": "TMP-001", "serialNumbers": ["2038249"] }]
+    },
+    {
+      "from": "CM",
+      "to": "LOGO-THE-ONE",
+      "date": "2026-12-21",
+      "items": [
+        { "code": "TMP-001", "serialNumbers": ["2038269", "2038270"] },
+        { "code": "TMP-005", "serialNumbers": ["50422G"] },
+        { "code": "TMP-042", "quantity": 15 }
+      ]
+    }
+  ],
+  "maintenance": [
+    { "code": "TMP-006", "serialNumber": "851S5", "note": "Zamena četkica" }
+  ]
+}

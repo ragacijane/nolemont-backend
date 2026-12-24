@@ -67,7 +67,7 @@ describe('AuthService', () => {
     it('should throw an error if the user is not found', async () => {
       mockUsersService.findOneByEmail.mockRejectedValue(
         new HttpException(
-          `User with email: test@example.com doesn't exist.`,
+          'Korisnik sa emailom test@example.com ne postoji.',
           HttpStatus.NOT_FOUND
         )
       );
@@ -77,7 +77,7 @@ describe('AuthService', () => {
           password: 'pass123',
         })
       ).rejects.toThrow(
-        new UnauthorizedException('Invalid email or password.')
+        new UnauthorizedException('Email ili lozinka nisu ispravni.')
       );
     });
 
@@ -94,7 +94,7 @@ describe('AuthService', () => {
           password: 'wrongPass',
         })
       ).rejects.toThrow(
-        new UnauthorizedException('Invalid email or password.')
+        new UnauthorizedException('Email ili lozinka nisu ispravni.')
       );
     });
 
@@ -137,7 +137,7 @@ describe('AuthService', () => {
         )
       ).rejects.toThrow(
         new HttpException(
-          `There is no existing refresh token.`,
+          'Prijava je istekla. Prijavite se ponovo.',
           HttpStatus.PRECONDITION_FAILED
         )
       );
@@ -158,7 +158,7 @@ describe('AuthService', () => {
         )
       ).rejects.toThrow(
         new HttpException(
-          `Refresh token mismatch.`,
+          'Prijava je istekla. Prijavite se ponovo.',
           HttpStatus.PRECONDITION_FAILED
         )
       );

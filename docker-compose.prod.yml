@@ -1,47 +1,65 @@
+name: nolemont-backend
+
 services:
+  # Not published on the host: the frontend forwards /api/v1 to nolemont-api:3003.
   app:
-    image: ${DOCKER_IMAGE}
+    image: ${DOCKER_IMAGE:?DOCKER_IMAGE is required}
     restart: unless-stopped
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     env_file:
       - .env
     environment:
       NODE_ENV: production
-      PORT: ${PORT}
+      PORT: 3003
       POSTGRES_HOST: db
-      POSTGRES_PORT: ${POSTGRES_CONTAINER_PORT}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_SCHEMA: ${POSTGRES_SCHEMA:-public}
-    ports:
-      - '${PORT}:${PORT}'
+      POSTGRES_PORT: 5432
+      FILE_STORAGE_PATH: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    networks:
+      default:
+      nolemont:
+        aliases:
+          - nolemont-api
     healthcheck:
       test:
         [
           'CMD-SHELL',
-          'node -e ''fetch("http://127.0.0.1:" + (process.env.PORT || 3003) + "/api/v1/health").then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))''',
+          'node -e ''fetch("http://127.0.0.1:3003/api/v1/health").then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))''',
         ]
-      interval: 30s
+      interval: 10s
       timeout: 10s
-      retries: 5
+      retries: 6
       start_period: 20s
 
+  # Reachable only from the app container.
   db:
     image: postgres:17
     restart: unless-stopped
-    env_file:
-      - .env
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports:
-      - '${POSTGRES_PORT}:${POSTGRES_CONTAINER_PORT}'
     volumes:
       - pgdata:/var/lib/postgresql/data
-    command: -p ${POSTGRES_CONTAINER_PORT}
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
 
 volumes:
   pgdata:
+  uploads:
+
+networks:
+  # Created by the deploy workflow and shared with the frontend.
+  nolemont:
+    name: nolemont-net
+    external: true

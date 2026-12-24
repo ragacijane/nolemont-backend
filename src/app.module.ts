@@ -5,6 +5,10 @@ import { LoggerModule } from './logger/logger.module';
 import { ExceptionHandler } from './exception/exception-handler/exception-handler.module';
 import { UsersModule } from './users/users.module';
 import { RolesModule } from './roles/roles.module';
+import { ArticlesModule } from './articles/articles.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { DeliveryNotesModule } from './delivery-notes/delivery-notes.module';
+import { TransfersModule } from './transfers/transfers.module';
 import { LocationsModule } from './locations/locations.module';
 import { AuthModule } from './auth/auth.module';
 import { AwsS3Module } from './aws-s3/aws-s3.module';
@@ -28,6 +32,10 @@ import { ConsoleLogger } from './logger/console-logger/console-logger';
     AwsS3Module,
     FilesModule,
     LocationsModule,
+    CatalogModule,
+    ArticlesModule,
+    TransfersModule,
+    DeliveryNotesModule,
   ],
   controllers: [AppController],
   providers: [AppService, ConsoleLogger],

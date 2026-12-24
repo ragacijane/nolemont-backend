@@ -76,7 +76,7 @@ describe('UsersService', () => {
 
       await expect(testUsersService.create(userDto)).rejects.toThrow(
         new HttpException(
-          `User with email: ${userDto.email} already exists.`,
+          `Korisnik sa emailom ${userDto.email} već postoji.`,
           HttpStatus.PRECONDITION_FAILED
         )
       );
@@ -87,10 +87,7 @@ describe('UsersService', () => {
       mockRolesHelper.roleWithIdExists.mockResolvedValue(false);
 
       await expect(testUsersService.create(userDto)).rejects.toThrow(
-        new HttpException(
-          `Role with id: ${userDto.roleId} doesn't exist.`,
-          HttpStatus.PRECONDITION_FAILED
-        )
+        new HttpException('Uloga ne postoji.', HttpStatus.PRECONDITION_FAILED)
       );
     });
 
@@ -177,7 +174,7 @@ describe('UsersService', () => {
 
       await expect(testUsersService.findOne(userId)).rejects.toThrow(
         new HttpException(
-          `User with id: ${userId} doesn't exist.`,
+          'Korisnik ne postoji. Možda je u međuvremenu obrisan.',
           HttpStatus.NOT_FOUND
         )
       );
@@ -203,7 +200,7 @@ describe('UsersService', () => {
 
       await expect(testUsersService.findOneByEmail(userEmail)).rejects.toThrow(
         new HttpException(
-          `User with email: ${userEmail} doesn't exist.`,
+          `Korisnik sa emailom ${userEmail} ne postoji.`,
           HttpStatus.NOT_FOUND
         )
       );
@@ -231,7 +228,7 @@ describe('UsersService', () => {
 
       await expect(testUsersService.update(userId, {})).rejects.toThrow(
         new HttpException(
-          `User with id: ${userId} doesn't exist.`,
+          'Korisnik ne postoji. Možda je u međuvremenu obrisan.',
           HttpStatus.NOT_FOUND
         )
       );
@@ -254,6 +251,31 @@ describe('UsersService', () => {
     });
   });
 
+  describe('own account and password', () => {
+    const userId = '11111111-1111-1111-1111-111111111111';
+
+    it('should hash a new password', async () => {
+      mockUsersHelper.userWithIdExists.mockResolvedValue(true);
+      (argon2.hash as jest.Mock).mockResolvedValue('hashed');
+
+      await testUsersService.update(userId, { password: 'NewPass1!' });
+
+      expect(mockUsersRepository.updateUserById).toHaveBeenLastCalledWith(
+        userId,
+        { password: 'hashed' }
+      );
+    });
+
+    it('should not deactivate or delete the own account', async () => {
+      await expect(
+        testUsersService.update(userId, { status: 'INACTIVE' }, userId)
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+      await expect(
+        testUsersService.remove(userId, userId)
+      ).rejects.toMatchObject({ status: HttpStatus.CONFLICT });
+    });
+  });
+
   describe('remove', () => {
     it('should throw error if user with given id does not exist during remove', async () => {
       const userId = '11111111-1111-1111-1111-111111111111';
@@ -261,7 +283,7 @@ describe('UsersService', () => {
 
       await expect(testUsersService.remove(userId)).rejects.toThrow(
         new HttpException(
-          `User with id: ${userId} doesn't exist.`,
+          'Korisnik ne postoji. Možda je u međuvremenu obrisan.',
           HttpStatus.NOT_FOUND
         )
       );

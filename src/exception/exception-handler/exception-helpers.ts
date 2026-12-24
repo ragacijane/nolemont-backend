@@ -1,4 +1,5 @@
 import { ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
+import { STATUS_CODES } from 'http';
 import { Request, Response } from 'express';
 import { ErrorResponse } from '../exception-response/error-response';
 import { internalServerError } from '../exception-response/internal-server-error';
@@ -10,10 +11,24 @@ const FALLBACK_EXCEPTION_MESSAGES: Record<number, string> = {
   [HttpStatus.UNAUTHORIZED]: translate(I18N_KEYS.errors.http.unauthorized),
   [HttpStatus.FORBIDDEN]: translate(I18N_KEYS.errors.http.forbidden),
   [HttpStatus.NOT_FOUND]: translate(I18N_KEYS.errors.http.not_found),
+  [HttpStatus.CONFLICT]: translate(I18N_KEYS.errors.http.conflict),
+  [HttpStatus.PAYLOAD_TOO_LARGE]: translate(
+    I18N_KEYS.errors.http.payload_too_large
+  ),
   [HttpStatus.INTERNAL_SERVER_ERROR]: translate(
     I18N_KEYS.errors.http.internal_server_error
   ),
 };
+
+/** English messages of the framework that would otherwise reach the user. */
+const FRAMEWORK_MESSAGES = [
+  /^Validation failed/,
+  /^Cannot [A-Z]+ \//,
+  /^File too large/,
+  /^Forbidden resource/,
+  /^Unexpected (token|end|field)/,
+  /^(Expected|Unterminated|Bad) .*/,
+];
 
 export function extractRequestAndResponse(host: ArgumentsHost): {
   req: Request;
@@ -107,12 +122,20 @@ function extractExceptionErrors(
   if (
     typeof responseRecord.message === 'string' &&
     responseRecord.message.trim().length > 0 &&
-    responseRecord.message !== fallbackMessage
+    responseRecord.message !== fallbackMessage &&
+    !isFrameworkMessage(responseRecord.message)
   ) {
     return [responseRecord.message];
   }
 
   return [fallbackMessage];
+}
+
+function isFrameworkMessage(message: string): boolean {
+  return (
+    FRAMEWORK_MESSAGES.some(pattern => pattern.test(message)) ||
+    Object.values(STATUS_CODES).includes(message)
+  );
 }
 
 function maskSensitiveData(value: unknown): unknown {
